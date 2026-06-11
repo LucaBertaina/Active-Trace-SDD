@@ -84,6 +84,13 @@ class Settings(BaseSettings):
         description="Nombre del issuer para el provisioning URI de TOTP",
     )
 
+    # --- Moodle sync ---
+    MOODLE_SYNC_INTERVAL_HOURS: int = Field(
+        default=6,
+        ge=1,
+        description="Horas entre ciclos de sincronización periódica con Moodle",
+    )
+
 
 @lru_cache
 def get_settings() -> Settings:

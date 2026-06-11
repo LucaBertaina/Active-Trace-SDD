@@ -38,6 +38,10 @@ class Tenant(Base, TimeStampedMixin):
     is_active: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=True, server_default="true",
     )
+    requiere_aprobacion_masiva: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false",
+        comment="If True, mass communications require approval before dispatch",
+    )
 
     def __repr__(self) -> str:
         return f"<Tenant id={self.id} slug='{self.slug}'>"

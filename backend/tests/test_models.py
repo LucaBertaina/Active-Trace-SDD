@@ -9,6 +9,7 @@ and require a running PostgreSQL instance (see ``tests/conftest.py``).
 import uuid
 
 import pytest
+import pytest_asyncio
 from sqlalchemy import inspect
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -125,6 +126,23 @@ class ScopedModel(Base, TimeStampedMixin, TenantScopedMixin):
     """Stub model with both mixins (has tenant_id)."""
     __tablename__ = "_test_scoped"
     __table_args__ = {"extend_existing": True}
+
+
+@pytest_asyncio.fixture(scope="module", autouse=True)
+async def _ensure_model_test_tables(test_engine):
+    """Recreate test model tables if dropped by migration tests.
+
+    Migration tests call ``_drop_all_tables()`` which drops ALL public tables,
+    including ``_test_stamped`` and ``_test_scoped``. This fixture recreates
+    them so model tests can use them. Idempotent — ``checkfirst=True`` skips
+    existing tables.
+    """
+    from app.core.database import Base
+    async with test_engine.connect() as conn:
+        await conn.run_sync(
+            lambda sync_conn: Base.metadata.create_all(sync_conn, checkfirst=True)
+        )
+        await conn.commit()
 
 
 # ── TimeStampedMixin tests ───────────────────────────────────────────────

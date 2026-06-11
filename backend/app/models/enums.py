@@ -2,6 +2,7 @@
 
 ``EstadoEntidad`` is used by Carrera, Cohorte, and Materia to represent
 the active/inactive state of academic catalogue entities.
+``EstadoComunicacion`` is used by the Comunicacion model.
 """
 
 from __future__ import annotations
@@ -31,7 +32,25 @@ class EstadoUsuario(str, enum.Enum):
     INACTIVO = "INACTIVO"
 
 
+class EstadoComunicacion(str, enum.Enum):
+    """Business state of a communication dispatch.
+
+    ``PENDIENTE`` — queued, not yet dispatched.
+    ``ENVIANDO`` — worker picked up, in progress.
+    ``ENVIADO`` — successful delivery.
+    ``ERROR`` — delivery failed.
+    ``CANCELADO`` — cancelled before dispatch.
+    """
+
+    PENDIENTE = "Pendiente"
+    ENVIANDO = "Enviando"
+    ENVIADO = "Enviado"
+    ERROR = "Error"
+    CANCELADO = "Cancelado"
+
+
 __all__ = [
     "EstadoEntidad",
     "EstadoUsuario",
+    "EstadoComunicacion",
 ]

@@ -22,10 +22,15 @@ from app.api.v1.routers.asignaciones import (
 )
 from app.api.v1.routers.audit_log import router as audit_log_router
 from app.api.v1.routers.auth import router as auth_router
+from app.api.v1.routers.calificaciones import router as calificaciones_router, umbrales_router
+from app.api.v1.routers.comunicaciones import router as comunicaciones_router
+from app.api.v1.routers.equipos import router as equipos_router
 from app.api.v1.routers.estructura_academica import router as ea_router
 from app.api.v1.routers.health import router as health_router
+from app.api.v1.routers.padron import router as padron_router
 from app.api.v1.routers.roles import router as roles_router
 from app.api.v1.routers.impersonacion import router as impersonacion_router
+from app.api.v1.routers.analisis import router as analisis_router
 from app.api.v1.routers.usuarios import router as usuarios_router
 from app.core.config import get_settings
 from app.core.database import engine
@@ -95,10 +100,16 @@ def create_app() -> FastAPI:
     app.include_router(roles_router, prefix="/api/v1")
     app.include_router(ea_router, prefix="/api/v1")
     app.include_router(usuarios_router, prefix="/api/v1")
+    app.include_router(equipos_router, prefix="/api/v1")
     app.include_router(asignaciones_nested_router, prefix="/api/v1")
     app.include_router(asignaciones_router, prefix="/api/v1")
     app.include_router(impersonacion_router, prefix="/api/v1")
+    app.include_router(padron_router, prefix="/api/v1")
     app.include_router(audit_log_router, prefix="/api/v1")
+    app.include_router(calificaciones_router, prefix="/api/v1")
+    app.include_router(umbrales_router, prefix="/api/v1")
+    app.include_router(analisis_router, prefix="/api/v1")
+    app.include_router(comunicaciones_router, prefix="/api/v1")
 
     logger.info(
         "Routers registrados",

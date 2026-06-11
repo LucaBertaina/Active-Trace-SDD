@@ -22,6 +22,20 @@ from app.schemas.estructura_academica import (
     MateriaResponse,
     MateriaUpdate,
 )
+from app.schemas.padron import (
+    AdvertenciaImport,
+    EntradaPadronOut,
+    FilaPreview,
+    ImportConfirmRequest,
+    ImportConfirmResponse,
+    ImportPreviewResponse,
+    SyncMoodleRequest,
+    SyncMoodleResponse,
+    VaciarResponse,
+    VersionDetalleOut,
+    VersionPadronList,
+    VersionPadronOut,
+)
 from app.schemas.usuarios import (
     UsuarioCreate,
     UsuarioEstadoUpdate,
@@ -31,6 +45,7 @@ from app.schemas.usuarios import (
 )
 
 __all__ = [
+    "AdvertenciaImport",
     "AsignacionCreate",
     "AsignacionResponse",
     "AsignacionUpdate",
@@ -50,4 +65,8 @@ __all__ = [
     "UsuarioListResponse",
     "UsuarioResponse",
     "UsuarioUpdate",
+    "VaciarResponse",
+    "VersionDetalleOut",
+    "VersionPadronList",
+    "VersionPadronOut",
 ]

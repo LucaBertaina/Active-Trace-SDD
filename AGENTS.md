@@ -74,18 +74,72 @@ La fuente de verdad del dominio vive en `knowledge-base/` (agnóstica de tecnolo
 
 ## Skills Disponibles
 
-Cargá la skill correspondiente al contexto **ANTES** de escribir código. Aplicá todos sus patrones.
+> ✅ **Skills localizadas** — Todas las skills están en `.agents/skills/`. El proyecto es self-contained; no depende de skills globales. Viajan con el repo.
 
-| Agente | Rol | Skills que carga |
-|--------|-----|------------------|
-| **Backend Core** | FastAPI / SQLAlchemy / migraciones / modelos | `fastapi-templates`, `postgresql-table-design`, `python-testing-patterns`, `test-driven-development` |
-| **Backend Aux** | Servicios, integraciones, seguridad, performance | `api-security-best-practices`, `postgresql-optimization`, `systematic-debugging` |
-| **Frontend** | React / TanStack / Tailwind / E2E | `typescript-advanced-types`, `tailwind-design-system`, `playwright-best-practices` |
-| **DevOps** | Contenedores / build | `multi-stage-dockerfile` |
-| **Transversal** | Calidad / revisión | `code-review-excellence`, `systematic-debugging` |
-| **Orquestación** | SDD / OPSX / docs | `kb-creator`, `roadmap-generator`, `agent-instruction`, `find-skill` |
+Cargá la skill correspondiente al contexto **ANTES** de escribir código usando el `skill` tool. Aplicá todos sus patrones.
 
-> **Gap conocido**: no hay skill de buenas prácticas React instalada (`vercel-react-best-practices` recomendada pero NO instalada por decisión del usuario). El stack queda cubierto ~100% por las skills preinstaladas.
+### Skills por Agente
+
+| Agente | Se activa cuando... | Skills que carga |
+|--------|---------------------|------------------|
+| **Backend Core** | FastAPI, SQLAlchemy, migraciones, modelos, tests de backend | `fastapi-templates`, `sqlalchemy-postgres`, `python-testing-patterns`, `test-driven-development`, `postgresql-optimization` |
+| **Backend Aux** | Integraciones, seguridad, performance, debugging | `api-design-principles`, `systematic-debugging`, `postgresql-code-review` |
+| **Frontend** | React, TypeScript, Tailwind, E2E, UI/UX | `typescript-advanced-types`, `tailwind-design-system`, `e2e-testing-patterns`, `shadcn-ui`, `frontend-design`, `high-end-visual-design`, `ui-ux-pro-max`, `vercel-react-best-practices`, `chart-visualization` |
+| **DevOps** | Contenedores, build, deploy | `multi-stage-dockerfile` |
+| **Transversal** | Code review, debugging, revisión adversarial | `postgresql-code-review`, `systematic-debugging`, `judgment-day` |
+| **Orquestación / OPSX** | Init, explore, propose, apply, archive, KB, roadmap | `kb-creator`, `roadmap-generator`, `agent-instruction`, `find-skill`, `jr-orchestrator`, `skill-registry`, `skill-creator`, `sdd-init`, `sdd-explore`, `sdd-design`, `sdd-spec`, `sdd-tasks`, `sdd-propose`, `sdd-apply`, `sdd-archive`, `sdd-verify`, `sdd-onboard` |
+| **Workflow** | Issues, PRs, branches | `issue-creation`, `branch-pr` |
+
+### Catálogo Completo (47 skills)
+
+| Skill | Qué hace |
+|-------|----------|
+| `agent-instruction` | Genera el `AGENTS.md` / `CLAUDE.md` canónico del proyecto |
+| `api-design-principles` | Diseño de APIs REST/GraphQL escalables |
+| `branch-pr` | Workflow de PRs con issue-first enforcement |
+| `chart-visualization` | Visualización de datos en gráficos (AntV) |
+| `e2e-testing-patterns` | Tests E2E con Playwright y Cypress |
+| `fastapi-templates` | Proyectos FastAPI production-ready con async, DI, error handling |
+| `find-skill` | Descubrimiento de skills OPSX |
+| `find-skills` | Buscador general de skills instalables |
+| `frontend-design` | Interfaces frontend production-grade con alta calidad de diseño |
+| `go-testing` | Testing Go con Bubbletea TUI |
+| `high-end-visual-design` | Diseño visual premium (agency-grade) |
+| `issue-creation` | Creación de issues con issue-first enforcement |
+| `jr-orchestrator` | Orquestador thin para el foundation flow del proyecto |
+| `judgment-day` | Review adversarial paralelo (2 jueces ciegos + síntesis) |
+| `kb-creator` | Construye la base de conocimiento (`knowledge-base/`) |
+| `multi-stage-dockerfile` | Dockerfiles multi-stage optimizados |
+| `nodejs-backend-patterns` | Backends Node.js production-ready (Express/Fastify) |
+| `postgresql-code-review` | Code review específico de PostgreSQL (RLS, JSONB, schemas) |
+| `postgresql-optimization` | Features avanzadas de PostgreSQL (JSONB, window functions, FTS) |
+| `python-testing-patterns` | Estrategias de testing con pytest, fixtures, mocking |
+| `roadmap-generator` | Genera `CHANGES.md` con árbol de dependencias y critical path |
+| `sdd-apply` | Implementa tasks de un change OPSX |
+| `sdd-archive` | Archiva un change completado |
+| `sdd-design` | Crea el design document de un change |
+| `sdd-explore` | Modo explore — thinking partner para investigar |
+| `sdd-init` | Inicializa OPSX en el proyecto |
+| `sdd-onboard` | Walkthrough guiado del workflow OPSX |
+| `sdd-propose` | Crea proposal + design + tasks en un paso |
+| `sdd-spec` | Escribe specs desde proposals |
+| `sdd-tasks` | Crea checklist de implementación desde specs/design |
+| `sdd-verify` | Valida que la implementación cumpla specs |
+| `shadcn-ui` | Componentes shadcn/ui accesibles con React Hook Form + Zod |
+| `skill-creator` | Crea, modifica y mejora skills |
+| `skill-registry` | Crea/actualiza el registro de skills del proyecto |
+| `sqlalchemy-postgres` | SQLAlchemy 2.0 + Pydantic + PostgreSQL |
+| `systematic-debugging` | Debugging sistemático ante bugs o test failures |
+| `tailwind-design-system` | Design systems con Tailwind CSS v4 |
+| `test-driven-development` | Strict TDD: Red → Green → Triangulate → Refactor |
+| `typescript-advanced-types` | Tipos avanzados de TypeScript (genéricos, condicionales, mapped) |
+| `ui-ux-pro-max` | UI/UX design intelligence (50+ estilos, 161 paletas, 57 font pairings) |
+| `vercel-react-best-practices` | Optimización de rendimiento React/Next.js (Vercel) |
+| `vercel-react-native-skills` | React Native y Expo best practices |
+| `webapp-testing` | Testing de webapps locales con Playwright |
+| `xlsx` | Manipulación de archivos Excel (.xlsx, .csv) |
+
+> **Nota**: skills como `nodejs-backend-patterns`, `vercel-react-native-skills` y `go-testing` están disponibles pero no aplican al stack del proyecto (Python/FastAPI/React). Están incluidas por si se necesitan en el futuro.
 
 ---
 

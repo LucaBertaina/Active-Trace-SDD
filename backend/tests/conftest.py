@@ -13,10 +13,12 @@ los valores de test.
 
 import asyncio
 import os
+import uuid
 from collections.abc import AsyncGenerator
 
 import pytest
 import pytest_asyncio
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,
@@ -74,11 +76,35 @@ async def ddl_setup(test_engine):
     Uses ``run_sync`` with ``checkfirst=False`` to avoid the ``has_table``
     reflection that conflicts with asyncpg on Windows.
     """
+    # Force-import ALL models to ensure Base.metadata is fully populated
+    # before create_all is called (pytest collection imports test modules,
+    # which may import models lazily at function-call time).
     from app.core.database import Base
+    import app.models  # noqa: F401 — registers all models in Base.metadata
+
+    # Debug: check if the tenant table includes requiere_aprobacion_masiva
+    if "tenant" in Base.metadata.tables:
+        cols = {c.name for c in Base.metadata.tables["tenant"].columns}
+        print(f"[ddl_setup] tenant columns: {sorted(cols)}")
+        if "requiere_aprobacion_masiva" not in cols:
+            print("[ddl_setup] WARNING: requiere_aprobacion_masiva missing from tenant metadata!")
+    else:
+        print("[ddl_setup] tenant table NOT in metadata!")
 
     async with test_engine.connect() as conn:
         await conn.run_sync(
             lambda sync_conn: Base.metadata.create_all(sync_conn, checkfirst=True)
+        )
+        # ── Defensive: ensure tenant.requiere_aprobacion_masiva exists ──
+        # Migration tests run alembic subprocesses that DROP/RECREATE
+        # the tenant table WITHOUT this column.  Raw ALTER TABLE as
+        # safety net so subsequent tests don't fail.
+        from sqlalchemy import text as _text
+        await conn.execute(
+            _text(
+                "ALTER TABLE tenant ADD COLUMN IF NOT EXISTS "
+                "requiere_aprobacion_masiva BOOLEAN NOT NULL DEFAULT false"
+            )
         )
         await conn.commit()
     yield
@@ -108,3 +134,43 @@ async def test_session(test_engine, ddl_setup) -> AsyncGenerator[AsyncSession, N
     finally:
         await session.rollback()
         await session.close()
+
+
+@pytest_asyncio.fixture
+async def async_client(test_session) -> AsyncGenerator[AsyncClient, None]:
+    """FastAPI test client with DB session override and no auth.
+
+    Overrides ``get_db`` to inject the test session, and
+    ``get_current_user`` to return a dummy authenticated user so
+    endpoints protected by ``require_permission`` can be reached
+    (the dummy user has no real roles, so permission checks will
+    still return 403 — which is acceptable for basic endpoint-
+    existence tests).
+    """
+    from app.core.dependencies import get_current_user, get_db
+    from app.main import create_app
+    from app.schemas.auth import CurrentUser
+
+    app = create_app()
+
+    dummy_user = CurrentUser(
+        id=uuid.uuid4(),
+        tenant_id=uuid.uuid4(),
+        roles=[],
+        email="test@test.com",
+        nombre="Test",
+        apellidos="User",
+    )
+
+    async def _override_get_db():
+        yield test_session
+
+    async def _override_get_current_user():
+        return dummy_user
+
+    app.dependency_overrides[get_db] = _override_get_db
+    app.dependency_overrides[get_current_user] = _override_get_current_user
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        yield client

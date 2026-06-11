@@ -9,6 +9,7 @@ require a running PostgreSQL instance (see ``tests/conftest.py``).
 import uuid
 
 import pytest
+import pytest_asyncio
 from sqlalchemy import String, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
@@ -24,6 +25,21 @@ class RepoTestEntity(Base, TimeStampedMixin, TenantScopedMixin):
     __tablename__ = "_test_repo_entity"
     __table_args__ = {"extend_existing": True}
     name: Mapped[str] = mapped_column(String(100), nullable=False)
+
+
+@pytest_asyncio.fixture(scope="module", autouse=True)
+async def _ensure_repo_test_tables(test_engine):
+    """Recreate test model tables if dropped by migration tests.
+
+    Migration tests call ``_drop_all_tables()`` which drops ALL public tables,
+    including ``_test_repo_entity``. This fixture recreates them so repository
+    tests can use them. Idempotent — ``checkfirst=True`` skips existing tables.
+    """
+    async with test_engine.connect() as conn:
+        await conn.run_sync(
+            lambda sync_conn: Base.metadata.create_all(sync_conn, checkfirst=True)
+        )
+        await conn.commit()
 
 
 # =====================================================================

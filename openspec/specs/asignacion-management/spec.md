@@ -1,64 +1,60 @@
-# asignacion-management Specification
-
-## Purpose
-Gestión de asignaciones que vinculan un usuario con un rol y contexto académico opcional (materia, carrera, cohorte, comisiones), con vigencia temporal derivada. Las asignaciones determinan los permisos efectivos del usuario en el sistema, reemplazando el mecanismo legacy de `User.roles` JSONB.
-
-## Requirements
+## MODIFIED Requirements
 
 ### Requirement: Asignacion model with FK constraints
 
 The system SHALL create an `Asignacion` model with columns: `id` (UUID PK), `tenant_id` (UUID FK → tenant.id), `usuario_id` (UUID FK → user.id, NOT NULL), `rol_id` (UUID FK → rol.id, NOT NULL), `materia_id` (UUID FK → materia.id, nullable), `carrera_id` (UUID FK → carrera.id, nullable), `cohorte_id` (UUID FK → cohorte.id, nullable), `comisiones` (ARRAY of TEXT, default empty), `responsable_id` (UUID FK → user.id, nullable), `desde` (DATE, NOT NULL), `hasta` (DATE, nullable). Includes soft delete via `TimeStampedMixin.deleted_at`. All FK relationships SHALL use `ON DELETE RESTRICT`.
 
-#### Scenario: Create assignment with full context
+*(Sin cambios en el modelo — se mantiene igual. Los nuevos requisitos son operacionales.)*
 
-- **WHEN** a COORDINADOR sends POST `/api/v1/admin/usuarios/{usuario_id}/asignaciones` with `rol_id`, `materia_id`, `carrera_id`, `cohorte_id`, `comisiones`, `desde`, `hasta`
-- **THEN** the system creates an Asignacion record, returns 201 with the assignment details
+## ADDED Requirements
 
-#### Scenario: Create assignment with nullable context (tenant-global role)
+### Requirement: Recuperar equipo completo por materia×carrera×cohorte
 
-- **WHEN** an ADMIN sends POST with `rol_id=ADMIN` and no `materia_id`, `carrera_id`, or `cohorte_id`
-- **THEN** the system creates an Asignacion with nullable academic context fields
+El repositorio SHALL proveer un método `get_equipo(materia_id, carrera_id, cohorte_id)` que retorna todas las asignaciones no eliminadas que comparten esa combinación dentro del tenant.
 
-#### Scenario: List user's assignments
+#### Scenario: Obtener equipo existente
 
-- **WHEN** a user with `equipos:asignar` sends GET `/api/v1/admin/usuarios/{usuario_id}/asignaciones`
-- **THEN** the system returns all assignments for that user within the tenant, with vigencia derived (Vigente/Vencida computed from `desde`/`hasta` vs current date)
+- **WHEN** se invoca `get_equipo(materia_id, carrera_id, cohorte_id)` con valores que tienen asignaciones
+- **THEN** retorna todas las asignaciones activas (no soft-deleted) con esa combinación
 
-#### Scenario: List all assignments with filters
+#### Scenario: Obtener equipo sin asignaciones
 
-- **WHEN** a COORDINADOR sends GET `/api/v1/asignaciones` with optional filters `materia_id`, `carrera_id`, `rol_id`, `vigente` (boolean)
-- **THEN** the system returns filtered assignments, with computed `estado_vigencia` field
+- **WHEN** se invoca `get_equipo(materia_id, carrera_id, cohorte_id)` con valores sin asignaciones
+- **THEN** retorna lista vacía
 
-#### Scenario: Update assignment
+### Requirement: Batch create de asignaciones
 
-- **WHEN** a COORDINADOR sends PATCH `/api/v1/asignaciones/{id}` with updated `hasta` date
-- **THEN** the system updates and returns the assignment
+El repositorio SHALL proveer un método `batch_create(asignaciones: list[Asignacion])` que inserta múltiples asignaciones en una sola transacción.
 
-#### Scenario: Soft-delete assignment
+#### Scenario: Batch create exitoso
 
-- **WHEN** a COORDINADOR sends DELETE `/api/v1/asignaciones/{id}`
-- **THEN** the system sets `deleted_at = now()`, does NOT physically delete
+- **WHEN** se invoca `batch_create` con una lista de 3 objetos Asignacion
+- **THEN** las 3 asignaciones se persisten en una transacción y se retornan con sus IDs asignados
 
-#### Scenario: Cannot assign to non-existent user
+#### Scenario: Batch create con error de FK hace rollback
 
-- **WHEN** POST `/api/v1/admin/usuarios/{nonexistent_id}/asignaciones` with valid data
-- **THEN** the system returns 404 Not Found
+- **WHEN** se invoca `batch_create` con una lista donde uno de los `usuario_id` no existe
+- **THEN** la transacción hace rollback y no se persiste ninguna asignación
 
-### Requirement: Vigencia derived on read
+### Requirement: Update masivo de vigencia de equipo
 
-The `estado_vigencia` field SHALL be a computed (not stored) enum value `VIGENTE` or `VENCIDA` based on comparing `desde`/`hasta` with the current date. An assignment is `VIGENTE` when `desde <= today AND (hasta IS NULL OR hasta >= today)`.
+El repositorio SHALL proveer un método `update_vigencia_equipo(materia_id, carrera_id, cohorte_id, desde, hasta)` que actualiza los campos `desde` y/o `hasta` de todas las asignaciones de un equipo.
 
-#### Scenario: Active assignment is vigente
+#### Scenario: Update vigencia de todo el equipo
 
-- **WHEN** today is between `desde` and `hasta`
-- **THEN** `estado_vigencia` = `VIGENTE`
+- **WHEN** se invoca `update_vigencia_equipo` con materia_id, carrera_id, cohorte_id, desde y hasta
+- **THEN** todas las asignaciones de ese equipo actualizan sus fechas
 
-#### Scenario: Expired assignment is vencida
+#### Scenario: Update con desde=None conserva el valor existente
 
-- **WHEN** today is after `hasta`
-- **THEN** `estado_vigencia` = `VENCIDA`
+- **WHEN** se invoca `update_vigencia_equipo` con `desde=None` y `hasta=<nuevo_valor>`
+- **THEN** solo se actualiza `hasta`; `desde` no se modifica
 
-#### Scenario: Open-ended assignment without hasta is vigente
+### Requirement: Filter de listado por cohorte_id
 
-- **WHEN** `hasta` is NULL and `desde <= today`
-- **THEN** `estado_vigencia` = `VIGENTE`
+El repositorio SHALL aceptar `cohorte_id` como filtro opcional en `get_many_with_filters()`.
+
+#### Scenario: Listar asignaciones filtradas por cohorte
+
+- **WHEN** se invoca `get_many_with_filters(cohorte_id=<uuid>)`
+- **THEN** la query incluye `WHERE cohorte_id = <uuid>` y retorna solo las asignaciones de esa cohorte

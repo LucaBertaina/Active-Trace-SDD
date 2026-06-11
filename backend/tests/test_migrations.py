@@ -3,15 +3,14 @@
 Runs Alembic CLI as a subprocess (``python -m alembic <cmd>``) so that
 the migration commands execute in their own process and don't conflict
 with the async event loop used by pytest-asyncio.
-
-This test only touches the ``tenant`` and ``alembic_version`` tables.
-It does NOT drop other tables that ``ddl_setup`` may have created.
 """
 
+import asyncio as _asyncio
 import os
 import subprocess
 import sys
 
+import asyncpg  # type: ignore[import-untyped]
 import pytest
 
 ALEMBIC_DIR = os.path.join(os.path.dirname(__file__), "..")
@@ -36,7 +35,6 @@ def _run_alembic(*args: str) -> str:
 
 def _table_exists(table: str) -> bool:
     """Check if *table* exists in the test database."""
-    import asyncpg  # type: ignore[import-untyped]
 
     async def _check() -> bool:
         conn = await asyncpg.connect(
@@ -56,9 +54,57 @@ def _table_exists(table: str) -> bool:
         finally:
             await conn.close()
 
-    import asyncio
+    return _asyncio.run(_check())
 
-    return asyncio.run(_check())
+
+def _drop_all_tables():
+    """Drop EVERY public table, type, function in the test database.
+
+    Uses dynamic introspection so it stays correct as new tables are
+    added by later migrations (007+, 008+, etc.).  Drops types after
+    all tables are gone (types may be referenced by table columns).
+    """
+    async def _drop():
+        conn = await asyncpg.connect(
+            user="postgres", password="postgres",
+            host="localhost", port=5432,
+            database="activia_trace_test",
+        )
+        try:
+            # 1. Drop all tables (CASCADE handles FK dependencies)
+            tables = await conn.fetch(
+                "SELECT table_name FROM information_schema.tables "
+                "WHERE table_schema = 'public' AND table_type = 'BASE TABLE'"
+            )
+            for row in tables:
+                await conn.execute(f'DROP TABLE IF EXISTS "{row["table_name"]}" CASCADE')
+
+            # 2. Drop all custom enum types
+            types = await conn.fetch(
+                "SELECT typname FROM pg_type "
+                "WHERE typtype = 'e' AND typnamespace = ("
+                "  SELECT oid FROM pg_namespace WHERE nspname = 'public'"
+                ")"
+            )
+            for row in types:
+                await conn.execute(f'DROP TYPE IF EXISTS {row["typname"]} CASCADE')
+
+            # 3. Drop functions
+            funcs = await conn.fetch(
+                "SELECT routine_name FROM information_schema.routines "
+                "WHERE specific_schema = 'public'"
+            )
+            for row in funcs:
+                await conn.execute(
+                    f'DROP FUNCTION IF EXISTS {row["routine_name"]} CASCADE'
+                )
+
+            # 4. Drop alembic version table last
+            await conn.execute('DROP TABLE IF EXISTS "alembic_version" CASCADE')
+        finally:
+            await conn.close()
+
+    _asyncio.run(_drop())
 
 
 @pytest.mark.requires_db
@@ -74,37 +120,7 @@ def test_migration_001_applies_and_rolls_back():
     Cleanup: leaves the tenant table in place so other tests
     (which rely on ``ddl_setup`` with ``checkfirst=True``) continue to work.
     """
-    import asyncio
-    import asyncpg  # type: ignore[import-untyped]
-
-    # ── Drop everything to start fresh ────────────────────────
-    async def _reset_all():
-        conn = await asyncpg.connect(
-            user="postgres", password="postgres",
-            host="localhost", port=5432,
-            database="activia_trace_test",
-        )
-        try:
-            await conn.execute('DROP TABLE IF EXISTS "audit_log" CASCADE')
-            await conn.execute('DROP FUNCTION IF EXISTS audit_log_append_only CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "asignacion" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "materia" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "cohorte" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "carrera" CASCADE')
-            await conn.execute('DROP TYPE IF EXISTS estado_entidad CASCADE')
-            await conn.execute('DROP TYPE IF EXISTS estado_usuario CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "rol_permiso" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "permiso" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "rol" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "recovery_token" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "refresh_token" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "user" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "tenant" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "alembic_version" CASCADE')
-        finally:
-            await conn.close()
-
-    asyncio.run(_reset_all())
+    _drop_all_tables()
 
     # ── UPGRADE to head (001+002+003+004+005) ────────────────────
     _run_alembic("upgrade", "head")
@@ -146,33 +162,8 @@ def test_migration_004_applies_and_rolls_back():
     THEN tables are re-created.
     """
     import asyncio
-    import asyncpg  # type: ignore[import-untyped]
 
-    async def _reset_to_003():
-        conn = await asyncpg.connect(
-            user="postgres", password="postgres",
-            host="localhost", port=5432,
-            database="activia_trace_test",
-        )
-        try:
-            await conn.execute('DROP TABLE IF EXISTS "audit_log" CASCADE')
-            await conn.execute('DROP FUNCTION IF EXISTS audit_log_append_only CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "asignacion" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "materia" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "cohorte" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "carrera" CASCADE')
-            await conn.execute('DROP TYPE IF EXISTS estado_entidad CASCADE')
-            await conn.execute('DROP TYPE IF EXISTS estado_usuario CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "rol_permiso" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "permiso" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "rol" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "recovery_token" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "refresh_token" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "user" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "tenant" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "alembic_version" CASCADE')
-        finally:
-            await conn.close()
+    _drop_all_tables()
 
     async def _table_exists(table: str) -> bool:
         conn = await asyncpg.connect(
@@ -209,8 +200,6 @@ def test_migration_004_applies_and_rolls_back():
             return row[0] if row else False
         finally:
             await conn.close()
-
-    asyncio.run(_reset_to_003())
 
     # ── Apply migrations 001-003 first ──────────────────────────
     _run_alembic("upgrade", "2e0bd65bc346")
@@ -255,34 +244,7 @@ def test_migration_002_applies_and_rolls_back():
     import asyncio
     import asyncpg  # type: ignore[import-untyped]
 
-    # ── Drop everything to start fresh ────────────────────────
-    async def _reset_all():
-        conn = await asyncpg.connect(
-            user="postgres", password="postgres",
-            host="localhost", port=5432,
-            database="activia_trace_test",
-        )
-        try:
-            await conn.execute('DROP TABLE IF EXISTS "audit_log" CASCADE')
-            await conn.execute('DROP FUNCTION IF EXISTS audit_log_append_only CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "asignacion" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "materia" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "cohorte" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "carrera" CASCADE')
-            await conn.execute('DROP TYPE IF EXISTS estado_entidad CASCADE')
-            await conn.execute('DROP TYPE IF EXISTS estado_usuario CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "rol_permiso" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "permiso" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "rol" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "recovery_token" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "refresh_token" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "user" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "tenant" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "alembic_version" CASCADE')
-        finally:
-            await conn.close()
-
-    asyncio.run(_reset_all())
+    _drop_all_tables()
 
     # ── Apply migration 001 first ─────────────────────────────
     _run_alembic("upgrade", "b84649168dd6")
@@ -333,35 +295,8 @@ def test_migration_003_applies_and_rolls_back():
     THEN those tables are re-created with seed data.
     """
     import asyncio
-    import asyncpg  # type: ignore[import-untyped]
 
-    async def _reset_all():
-        conn = await asyncpg.connect(
-            user="postgres", password="postgres",
-            host="localhost", port=5432,
-            database="activia_trace_test",
-        )
-        try:
-            await conn.execute('DROP TABLE IF EXISTS "audit_log" CASCADE')
-            await conn.execute('DROP FUNCTION IF EXISTS audit_log_append_only CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "asignacion" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "materia" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "cohorte" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "carrera" CASCADE')
-            await conn.execute('DROP TYPE IF EXISTS estado_entidad CASCADE')
-            await conn.execute('DROP TYPE IF EXISTS estado_usuario CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "rol_permiso" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "permiso" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "rol" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "recovery_token" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "refresh_token" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "user" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "tenant" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "alembic_version" CASCADE')
-        finally:
-            await conn.close()
-
-    asyncio.run(_reset_all())
+    _drop_all_tables()
 
     # Ensure we're at migration 002
     _run_alembic("upgrade", "1d0db959535a")
@@ -453,33 +388,8 @@ def test_migration_005_applies_and_rolls_back():
     THEN they are re-created.
     """
     import asyncio
-    import asyncpg  # type: ignore[import-untyped]
 
-    async def _reset_all():
-        conn = await asyncpg.connect(
-            user="postgres", password="postgres",
-            host="localhost", port=5432,
-            database="activia_trace_test",
-        )
-        try:
-            await conn.execute('DROP TABLE IF EXISTS "audit_log" CASCADE')
-            await conn.execute('DROP FUNCTION IF EXISTS audit_log_append_only CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "asignacion" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "materia" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "cohorte" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "carrera" CASCADE')
-            await conn.execute('DROP TYPE IF EXISTS estado_entidad CASCADE')
-            await conn.execute('DROP TYPE IF EXISTS estado_usuario CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "rol_permiso" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "permiso" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "rol" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "recovery_token" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "refresh_token" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "user" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "tenant" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "alembic_version" CASCADE')
-        finally:
-            await conn.close()
+    _drop_all_tables()
 
     async def _table_exists(table: str) -> bool:
         conn = await asyncpg.connect(
@@ -556,8 +466,6 @@ def test_migration_005_applies_and_rolls_back():
     PII_COLUMNS = ["dni", "cuil", "cbu", "alias_cbu", "banco",
                    "regional", "legajo", "legajo_profesional",
                    "facturador", "estado"]
-
-    asyncio.run(_reset_all())
 
     # ── Apply migrations 001-003 first ──────────────────────────
     _run_alembic("upgrade", "2e0bd65bc346")
@@ -653,33 +561,8 @@ def test_migration_006_applies_and_rolls_back():
     THEN audit_log table and new permissions are removed.
     """
     import asyncio
-    import asyncpg  # type: ignore[import-untyped]
 
-    async def _reset_to_005():
-        conn = await asyncpg.connect(
-            user="postgres", password="postgres",
-            host="localhost", port=5432,
-            database="activia_trace_test",
-        )
-        try:
-            await conn.execute('DROP TABLE IF EXISTS "audit_log" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "asignacion" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "materia" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "cohorte" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "carrera" CASCADE')
-            await conn.execute('DROP TYPE IF EXISTS estado_entidad CASCADE')
-            await conn.execute('DROP TYPE IF EXISTS estado_usuario CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "rol_permiso" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "permiso" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "rol" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "recovery_token" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "refresh_token" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "user" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "tenant" CASCADE')
-            await conn.execute('DROP TABLE IF EXISTS "alembic_version" CASCADE')
-            await conn.execute('DROP FUNCTION IF EXISTS audit_log_append_only CASCADE')
-        finally:
-            await conn.close()
+    _drop_all_tables()
 
     async def _table_exists(table: str) -> bool:
         conn = await asyncpg.connect(
@@ -789,8 +672,6 @@ def test_migration_006_applies_and_rolls_back():
             return row[0] if row else False
         finally:
             await conn.close()
-
-    asyncio.run(_reset_to_005())
 
     # ── Apply migrations 001-005 first ──────────────────────────
     _run_alembic("upgrade", "a1b2c3d4e5f6")
