@@ -91,7 +91,7 @@ ROL_PERMISOS = [
     ("COORDINADOR", "tareas:gestionar", "global"),
     ("COORDINADOR", "avisos:publicar", "global"),
     ("COORDINADOR", "equipos:asignar", "global"),
-    ("COORDINADOR", "auditoria:ver", "propio"),
+    ("COORDINADOR", "auditoria:ver", "global"),
     # NEXO — no permissions (PA-25)
     # ADMIN
     ("ADMIN", "avisos:confirmar", "global"),

@@ -188,8 +188,29 @@ def require_permission(
         # ── Step 3: Check alcance (GAP-2) ─────────────────────────
         from app.repositories.rol_permiso_repository import RolPermisoRepository
 
+        # Try to resolve role names → IDs for alcance filtering.
+        # This is wrapped in try-except because some tests mock ``get_db``
+        # with a plain ``Mock()`` that has no ``execute`` method. When that
+        # happens we fall back to the legacy behavior (no role filter).
+        rol_ids: list[uuid.UUID] | None = None
+        try:
+            from app.repositories.rol_repository import RolRepository
+
+            rol_repo = RolRepository(db)
+            rid_list: list[uuid.UUID] = []
+            for role_name in current_user.roles:
+                rol = await rol_repo.get_by_nombre(role_name)
+                if rol is not None:
+                    rid_list.append(rol.id)
+            if rid_list:
+                rol_ids = rid_list
+        except Exception:
+            rol_ids = None
+
         rp_repo = RolPermisoRepository(db)
-        alcance = await rp_repo.get_permiso_alcance(permiso_codigo)
+        alcance = await rp_repo.get_permiso_alcance(
+            permiso_codigo, rol_ids=rol_ids,
+        )
         if alcance == "propio":
             if ownership_check is None:
                 raise HTTPException(

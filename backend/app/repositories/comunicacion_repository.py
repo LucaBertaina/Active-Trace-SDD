@@ -300,6 +300,73 @@ class ComunicacionRepository(BaseRepository[Comunicacion]):
         await self.session.flush()
         return entity
 
+    async def get_status_distribution(
+        self,
+        *,
+        tenant_id: uuid.UUID,
+        materia_ids: list[uuid.UUID] | None = None,
+        desde: str | None = None,
+        hasta: str | None = None,
+        enviado_por: uuid.UUID | None = None,
+    ) -> list[dict]:
+        """Group communications by estado, enviado_por and materia_id.
+
+        Args:
+            tenant_id: REQUIRED — scope results to a single tenant.
+            materia_ids: Optional list of materia UUIDs to filter by.
+            desde: Optional start datetime (ISO 8601, inclusive).
+            hasta: Optional end datetime (ISO 8601, inclusive).
+            enviado_por: Optional filter by sender UUID.
+
+        Returns:
+            List of dicts with ``enviado_por``, ``materia_id``, ``estado``
+            and ``total`` (int), ordered by enviado_por, materia_id, estado.
+        """
+        from sqlalchemy import func as sa_func, select
+
+        query = (
+            select(
+                self._model.enviado_por,
+                self._model.materia_id,
+                self._model.estado,
+                sa_func.count().label("total"),
+            )
+            .where(
+                self._model.tenant_id == tenant_id,
+                self._model.deleted_at.is_(None),
+            )
+        )
+
+        if materia_ids is not None:
+            query = query.where(self._model.materia_id.in_(materia_ids))
+        if enviado_por is not None:
+            query = query.where(self._model.enviado_por == enviado_por)
+        if desde is not None:
+            desde_dt = datetime.fromisoformat(desde)
+            query = query.where(self._model.created_at >= desde_dt)
+        if hasta is not None:
+            hasta_dt = datetime.fromisoformat(hasta)
+            query = query.where(self._model.created_at <= hasta_dt)
+
+        query = query.group_by(
+            self._model.enviado_por, self._model.materia_id, self._model.estado,
+        )
+        query = query.order_by(
+            self._model.enviado_por, self._model.materia_id, self._model.estado,
+        )
+
+        result = await self.session.execute(query)
+        rows = result.all()
+        return [
+            {
+                "enviado_por": row.enviado_por,
+                "materia_id": row.materia_id,
+                "estado": row.estado.value if hasattr(row.estado, "value") else row.estado,
+                "total": row.total,
+            }
+            for row in rows
+        ]
+
     async def count_by_lote(
         self, lote_id: uuid.UUID, tenant_id: uuid.UUID,
     ) -> dict[str, int]:

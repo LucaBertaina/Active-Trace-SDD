@@ -366,7 +366,7 @@ async def _seed_full_matrix_for_e2e(session) -> dict:
         ("COORDINADOR", "tareas:gestionar", "global"),
         ("COORDINADOR", "avisos:publicar", "global"),
         ("COORDINADOR", "equipos:asignar", "global"),
-        ("COORDINADOR", "auditoria:ver", "propio"),
+        ("COORDINADOR", "auditoria:ver", "global"),
         ("ADMIN", "avisos:confirmar", "global"),
         ("ADMIN", "calificaciones:importar", "global"),
         ("ADMIN", "atrasados:ver", "global"),

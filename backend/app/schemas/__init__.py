@@ -4,13 +4,49 @@ All request schemas use ``extra='forbid'`` to reject unknown fields.
 All response schemas use ``from_attributes=True`` for ORM serialization.
 """
 
+from app.schemas.auditoria import (
+    AccionesPorDiaItem,
+    EstadoComunicacionItem,
+    InteraccionItem,
+    UltimasAccionesResponse,
+)
 from app.schemas.asignacion import (
     AsignacionCreate,
     AsignacionResponse,
     AsignacionUpdate,
     AsignacionVigenciaFilter,
 )
+from app.schemas.coloquio import (
+    AgendaItemResponse,
+    ConvocadoResponse,
+    EvaluacionCreate,
+    EvaluacionListResponse,
+    EvaluacionResponse,
+    FechaAcademicaCreate,
+    FechaAcademicaResponse,
+    FechaAcademicaUpdate,
+    MetricasResponse,
+    PadronColoquioImport,
+    ReservaCreate,
+    ReservaResponse,
+    ResultadoBatchCreate,
+    ResultadoCreate,
+    ResultadoResponse,
+    TurnoCreate,
+    TurnoResponse,
+)
 from app.schemas.auth import CurrentUser
+from app.schemas.encuentro import (
+    InstanciaEncuentroCreate,
+    InstanciaEncuentroResponse,
+    InstanciaEncuentroUpdate,
+    InstanciaListFilters,
+    SlotConInstanciasResponse,
+    SlotEncuentroCreate,
+    SlotEncuentroResponse,
+    SlotEncuentroUpdate,
+    SlotListFilters,
+)
 from app.schemas.estructura_academica import (
     CarreraCreate,
     CarreraResponse,
@@ -21,6 +57,12 @@ from app.schemas.estructura_academica import (
     MateriaCreate,
     MateriaResponse,
     MateriaUpdate,
+)
+from app.schemas.guardia import (
+    GuardiaCreate,
+    GuardiaListFilters,
+    GuardiaResponse,
+    GuardiaUpdate,
 )
 from app.schemas.padron import (
     AdvertenciaImport,
@@ -36,6 +78,10 @@ from app.schemas.padron import (
     VersionPadronList,
     VersionPadronOut,
 )
+from app.schemas.programa_materia import (
+    ProgramaMateriaCreate,
+    ProgramaMateriaResponse,
+)
 from app.schemas.usuarios import (
     UsuarioCreate,
     UsuarioEstadoUpdate,
@@ -46,10 +92,12 @@ from app.schemas.usuarios import (
 
 __all__ = [
     "AdvertenciaImport",
+    "AgendaItemResponse",
     "AsignacionCreate",
     "AsignacionResponse",
     "AsignacionUpdate",
     "AsignacionVigenciaFilter",
+    "ConvocadoResponse",
     "CurrentUser",
     "CarreraCreate",
     "CarreraUpdate",
@@ -57,9 +105,39 @@ __all__ = [
     "CohorteCreate",
     "CohorteUpdate",
     "CohorteResponse",
+    "EvaluacionCreate",
+    "EvaluacionListResponse",
+    "EvaluacionResponse",
+    "FechaAcademicaCreate",
+    "FechaAcademicaResponse",
+    "FechaAcademicaUpdate",
+    "GuardiaCreate",
+    "GuardiaListFilters",
+    "GuardiaResponse",
+    "GuardiaUpdate",
+    "InstanciaEncuentroCreate",
+    "MetricasResponse",
+    "InstanciaEncuentroResponse",
+    "InstanciaEncuentroUpdate",
+    "InstanciaListFilters",
     "MateriaCreate",
     "MateriaUpdate",
     "MateriaResponse",
+    "PadronColoquioImport",
+    "ProgramaMateriaCreate",
+    "ProgramaMateriaResponse",
+    "ReservaCreate",
+    "ReservaResponse",
+    "ResultadoBatchCreate",
+    "ResultadoCreate",
+    "ResultadoResponse",
+    "SlotConInstanciasResponse",
+    "TurnoCreate",
+    "TurnoResponse",
+    "SlotEncuentroCreate",
+    "SlotEncuentroResponse",
+    "SlotEncuentroUpdate",
+    "SlotListFilters",
     "UsuarioCreate",
     "UsuarioEstadoUpdate",
     "UsuarioListResponse",

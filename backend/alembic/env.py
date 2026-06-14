@@ -31,6 +31,7 @@ from app.core.database import Base  # noqa: E402
 
 # Importar modelos para que se registren en Base.metadata
 import app.models.asignacion  # noqa: E402, F401
+import app.models.aviso  # noqa: E402, F401
 import app.models.calificacion  # noqa: E402, F401
 import app.models.carrera  # noqa: E402, F401
 import app.models.cohorte  # noqa: E402, F401
@@ -39,6 +40,7 @@ import app.models.materia  # noqa: E402, F401
 import app.models.mixins  # noqa: E402, F401
 import app.models.padron  # noqa: E402, F401
 import app.models.permiso  # noqa: E402, F401
+import app.models.programa_materia  # noqa: E402, F401
 import app.models.recovery_token  # noqa: E402, F401
 import app.models.refresh_token  # noqa: E402, F401
 import app.models.rol  # noqa: E402, F401

@@ -73,7 +73,7 @@ EXPECTED_MATRIX: dict[str, dict] = {
             "tareas:gestionar": "global",
             "avisos:publicar": "global",
             "equipos:asignar": "global",
-            "auditoria:ver": "propio",
+            "auditoria:ver": "global",
         },
     },
     "ADMIN": {
@@ -181,7 +181,7 @@ ROL_PERMISOS_ASSIGNMENTS = [
     ("COORDINADOR", "tareas:gestionar", "global"),
     ("COORDINADOR", "avisos:publicar", "global"),
     ("COORDINADOR", "equipos:asignar", "global"),
-    ("COORDINADOR", "auditoria:ver", "propio"),
+    ("COORDINADOR", "auditoria:ver", "global"),
     # ADMIN
     ("ADMIN", "avisos:confirmar", "global"),
     ("ADMIN", "calificaciones:importar", "global"),

@@ -65,6 +65,9 @@ async def listar_audit_log(
     actor_id: uuid.UUID | None = Query(None, description="Filter by actor UUID"),
     desde: str | None = Query(None, description="Start datetime (ISO 8601, inclusive)"),
     hasta: str | None = Query(None, description="End datetime (ISO 8601, inclusive)"),
+    estado_actividad: str | None = Query(
+        None, description='Filter by user status: "activo" or "inactivo"'
+    ),
     limit: int = Query(50, ge=1, description="Max records (capped at 1000)"),
     offset: int = Query(0, ge=0, description="Records to skip"),
     current_user: CurrentUser = Depends(get_current_user),
@@ -86,6 +89,7 @@ async def listar_audit_log(
         actor_id=actor_id,
         desde=desde,
         hasta=hasta,
+        estado_actividad=estado_actividad,
         limit=effective_limit,
         offset=offset,
     )
@@ -95,6 +99,7 @@ async def listar_audit_log(
         actor_id=actor_id,
         desde=desde,
         hasta=hasta,
+        estado_actividad=estado_actividad,
     )
 
     return AuditLogListResponse(
