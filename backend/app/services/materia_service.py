@@ -62,6 +62,7 @@ class MateriaService:
             tenant_id=self._tenant_id,
             codigo=data.codigo,
             nombre=data.nombre,
+            grupo_plus=data.grupo_plus,
             estado=EstadoEntidad(data.estado) if data.estado else EstadoEntidad.ACTIVA,
         )
         try:

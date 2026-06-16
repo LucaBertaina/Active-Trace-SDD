@@ -1,16 +1,33 @@
 """Pydantic schemas for panel de auditoria endpoints (C-19).
 
 All schemas use ``extra='forbid'`` to reject unknown fields.
+``AuditLogResponse`` lives here (not in the router) to avoid
+circular imports between ``dependencies → schemas → router``.
 """
 
 from __future__ import annotations
 
 import uuid
-from datetime import date
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict
 
-from app.api.v1.routers.audit_log import AuditLogResponse
+
+class AuditLogResponse(BaseModel):
+    """Individual audit log entry returned by the API."""
+
+    model_config = ConfigDict(extra="forbid", from_attributes=True)
+
+    id: uuid.UUID
+    fecha_hora: datetime
+    actor_id: uuid.UUID
+    impersonado_id: uuid.UUID | None = None
+    materia_id: uuid.UUID | None = None
+    accion: str
+    detalle: dict | None = None
+    filas_afectadas: int = 0
+    ip: str
+    user_agent: str | None = None
 
 
 class AccionesPorDiaItem(BaseModel):

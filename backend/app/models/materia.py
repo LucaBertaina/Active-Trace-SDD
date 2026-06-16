@@ -31,6 +31,9 @@ class Materia(Base, TimeStampedMixin, TenantScopedMixin):
 
     codigo: Mapped[str] = mapped_column(String(20), nullable=False)
     nombre: Mapped[str] = mapped_column(String(255), nullable=False)
+    grupo_plus: Mapped[str | None] = mapped_column(
+        String(50), nullable=True, default=None,
+    )
     estado: Mapped[EstadoEntidad] = mapped_column(
         SAEnum(EstadoEntidad, name="estado_entidad", create_constraint=True),
         default=EstadoEntidad.ACTIVA,

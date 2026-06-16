@@ -146,6 +146,28 @@ class AlcanceAviso(str, enum.Enum):
     POR_ROL = "PorRol"
 
 
+class EstadoLiquidacion(str, enum.Enum):
+    """State of a liquidacion (payroll settlement) record.
+
+    ``ABIERTA`` — calculated, editable, awaiting review/closure.
+    ``CERRADA`` — closed and immutable.
+    """
+
+    ABIERTA = "Abierta"
+    CERRADA = "Cerrada"
+
+
+class EstadoFactura(str, enum.Enum):
+    """State of a factura (invoice) record.
+
+    ``PENDIENTE`` — registered, awaiting payment.
+    ``ABONADA`` — payment completed.
+    """
+
+    PENDIENTE = "Pendiente"
+    ABONADA = "Abonada"
+
+
 class SeveridadAviso(str, enum.Enum):
     """Severity level of a notice (aviso).
 
@@ -165,7 +187,9 @@ __all__ = [
     "EstadoComunicacion",
     "EstadoEncuentro",
     "EstadoEntidad",
+    "EstadoFactura",
     "EstadoGuardia",
+    "EstadoLiquidacion",
     "EstadoReserva",
     "EstadoTarea",
     "EstadoUsuario",

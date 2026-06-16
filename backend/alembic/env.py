@@ -36,6 +36,10 @@ import app.models.calificacion  # noqa: E402, F401
 import app.models.carrera  # noqa: E402, F401
 import app.models.cohorte  # noqa: E402, F401
 import app.models.comunicacion  # noqa: E402, F401
+import app.models.factura  # noqa: E402, F401
+import app.models.hilo_mensaje  # noqa: E402, F401
+import app.models.liquidacion  # noqa: E402, F401
+import app.models.mensaje  # noqa: E402, F401
 import app.models.materia  # noqa: E402, F401
 import app.models.mixins  # noqa: E402, F401
 import app.models.padron  # noqa: E402, F401
@@ -45,6 +49,8 @@ import app.models.recovery_token  # noqa: E402, F401
 import app.models.refresh_token  # noqa: E402, F401
 import app.models.rol  # noqa: E402, F401
 import app.models.rol_permiso  # noqa: E402, F401
+import app.models.salario_base  # noqa: E402, F401
+import app.models.salario_plus  # noqa: E402, F401
 import app.models.tenant  # noqa: E402, F401
 import app.models.umbral_materia  # noqa: E402, F401
 import app.models.user  # noqa: E402, F401

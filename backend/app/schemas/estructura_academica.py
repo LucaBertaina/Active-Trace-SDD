@@ -118,6 +118,10 @@ class MateriaCreate(BaseModel):
 
     codigo: str = Field(..., max_length=20, description="Subject code, unique per tenant")
     nombre: str = Field(..., max_length=255, description="Full subject name")
+    grupo_plus: str | None = Field(
+        default=None, max_length=50,
+        description="Plus salary group key (e.g. 'LABORATORIO')",
+    )
     estado: str | None = None
 
 
@@ -128,6 +132,10 @@ class MateriaUpdate(BaseModel):
 
     codigo: str | None = Field(default=None, max_length=20)
     nombre: str | None = Field(default=None, max_length=255)
+    grupo_plus: str | None = Field(
+        default=None, max_length=50,
+        description="Plus salary group key (nullable to clear)",
+    )
     estado: str | None = None
 
 
@@ -139,6 +147,7 @@ class MateriaResponse(BaseModel):
     id: uuid.UUID
     codigo: str
     nombre: str
+    grupo_plus: str | None
     estado: str
     created_at: datetime
     updated_at: datetime

@@ -12,10 +12,12 @@ from app.repositories.base import BaseRepository
 from app.repositories.calificacion_repository import CalificacionRepository
 from app.repositories.carrera_repository import CarreraRepository
 from app.repositories.cohorte_repository import CohorteRepository
+from app.repositories.factura_repository import FacturaRepository
 from app.repositories.entrada_padron_repository import EntradaPadronRepository
 from app.repositories.evaluacion_repository import EvaluacionRepository
 from app.repositories.fecha_academica_repository import FechaAcademicaRepository
 from app.repositories.guardia_repository import GuardiaRepository
+from app.repositories.liquidacion_repository import LiquidacionRepository
 from app.repositories.padron_coloquio_repository import PadronColoquioRepository
 from app.repositories.instancia_encuentro_repository import InstanciaEncuentroRepository
 from app.repositories.reserva_evaluacion_repository import ReservaEvaluacionRepository
@@ -28,6 +30,8 @@ from app.repositories.recovery_token_repository import RecoveryTokenRepository
 from app.repositories.refresh_token_repository import RefreshTokenRepository
 from app.repositories.rol_permiso_repository import RolPermisoRepository
 from app.repositories.rol_repository import RolRepository
+from app.repositories.salario_base_repository import SalarioBaseRepository
+from app.repositories.salario_plus_repository import SalarioPlusRepository
 from app.repositories.slot_encuentro_repository import SlotEncuentroRepository
 from app.repositories.tenant import TenantRepository
 from app.repositories.umbral_materia_repository import UmbralMateriaRepository
@@ -44,9 +48,11 @@ __all__ = [
     "CohorteRepository",
     "EntradaPadronRepository",
     "EvaluacionRepository",
+    "FacturaRepository",
     "FechaAcademicaRepository",
     "GuardiaRepository",
     "InstanciaEncuentroRepository",
+    "LiquidacionRepository",
     "PadronColoquioRepository",
     "MateriaRepository",
     "PermisoRepository",
@@ -57,6 +63,8 @@ __all__ = [
     "ReservaEvaluacionRepository",
     "ResultadoEvaluacionRepository",
     "RolRepository",
+    "SalarioBaseRepository",
+    "SalarioPlusRepository",
     "SlotEncuentroRepository",
     "TenantRepository",
     "TurnoEvaluacionRepository",

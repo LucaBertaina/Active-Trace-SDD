@@ -12,9 +12,11 @@ los valores de test.
 """
 
 import asyncio
+import json
 import os
 import uuid
 from collections.abc import AsyncGenerator
+from uuid import UUID
 
 import pytest
 import pytest_asyncio
@@ -25,6 +27,37 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 from sqlalchemy.pool import NullPool
+
+
+class UUIDEncoder(json.JSONEncoder):
+    """JSON encoder that handles UUID serialization for JSONB columns."""
+
+    def default(self, obj: object) -> object:
+        if isinstance(obj, UUID):
+            return str(obj)
+        return super().default(obj)
+
+
+def _decode_json_with_uuid(data: bytes | str) -> object:
+    """Decode JSON, converting UUID-formatted strings back to UUID objects."""
+
+    def _try_parse_uuid(value: object) -> object:
+        if isinstance(value, str):
+            try:
+                return UUID(value)
+            except (ValueError, AttributeError):
+                pass
+        return value
+
+    def _walk(obj: object) -> object:
+        if isinstance(obj, dict):
+            return {k: _walk(v) for k, v in obj.items()}
+        if isinstance(obj, list):
+            return [_walk(_try_parse_uuid(item)) for item in obj]
+        return _try_parse_uuid(obj)
+
+    raw = json.loads(data)
+    return _walk(raw)
 
 # --- Configuración de entorno para tests ---
 # Se ejecuta ANTES de cualquier import de app.* para que el singleton
@@ -62,7 +95,11 @@ async def test_engine():
     Uses ``NullPool`` so each session gets its own connection, avoiding
     ``asyncpg`` "another operation is in progress" errors on Windows.
     """
-    engine = create_async_engine(DATABASE_URL_TEST, echo=False, poolclass=NullPool)
+    engine = create_async_engine(
+        DATABASE_URL_TEST, echo=False, poolclass=NullPool,
+        json_serializer=lambda obj: json.dumps(obj, cls=UUIDEncoder),
+        json_deserializer=lambda obj: _decode_json_with_uuid(obj),
+    )
     try:
         yield engine
     finally:

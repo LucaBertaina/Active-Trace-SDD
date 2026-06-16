@@ -6,6 +6,7 @@ All response schemas use ``from_attributes=True`` for ORM serialization.
 
 from app.schemas.auditoria import (
     AccionesPorDiaItem,
+    AuditLogResponse,
     EstadoComunicacionItem,
     InteraccionItem,
     UltimasAccionesResponse,
@@ -82,6 +83,32 @@ from app.schemas.programa_materia import (
     ProgramaMateriaCreate,
     ProgramaMateriaResponse,
 )
+from app.schemas.factura import (
+    FacturaCreate,
+    FacturaEstadoUpdate,
+    FacturaFilterParams,
+    FacturaResponse,
+)
+from app.schemas.liquidacion import (
+    KPIResult,
+    LiquidacionCalcularRequest,
+    LiquidacionDetailResponse,
+    LiquidacionFilterParams,
+    LiquidacionListResponse,
+    LiquidacionPreviewItem,
+    LiquidacionPreviewResponse,
+    LiquidacionResponse,
+)
+from app.schemas.salario_base import (
+    SalarioBaseCreate,
+    SalarioBaseResponse,
+    SalarioBaseUpdate,
+)
+from app.schemas.salario_plus import (
+    SalarioPlusCreate,
+    SalarioPlusResponse,
+    SalarioPlusUpdate,
+)
 from app.schemas.usuarios import (
     UsuarioCreate,
     UsuarioEstadoUpdate,
@@ -93,6 +120,7 @@ from app.schemas.usuarios import (
 __all__ = [
     "AdvertenciaImport",
     "AgendaItemResponse",
+    "AuditLogResponse",
     "AsignacionCreate",
     "AsignacionResponse",
     "AsignacionUpdate",
@@ -143,6 +171,24 @@ __all__ = [
     "UsuarioListResponse",
     "UsuarioResponse",
     "UsuarioUpdate",
+    "FacturaCreate",
+    "FacturaEstadoUpdate",
+    "FacturaFilterParams",
+    "FacturaResponse",
+    "KPIResult",
+    "LiquidacionCalcularRequest",
+    "LiquidacionDetailResponse",
+    "LiquidacionFilterParams",
+    "LiquidacionListResponse",
+    "LiquidacionPreviewItem",
+    "LiquidacionPreviewResponse",
+    "LiquidacionResponse",
+    "SalarioBaseCreate",
+    "SalarioBaseResponse",
+    "SalarioBaseUpdate",
+    "SalarioPlusCreate",
+    "SalarioPlusResponse",
+    "SalarioPlusUpdate",
     "VaciarResponse",
     "VersionDetalleOut",
     "VersionPadronList",

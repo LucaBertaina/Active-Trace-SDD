@@ -60,6 +60,10 @@ ALL_PERMISOS: list[tuple[str, str, str, str]] = [
     ("liquidaciones:ver", "liquidaciones", "ver", "Ver liquidaciones"),
     ("liquidaciones:gestionar", "liquidaciones", "gestionar", "Gestionar liquidaciones"),
     ("reportes:ver", "reportes", "ver", "Ver reportes"),
+    ("perfil:ver", "perfil", "ver", "Ver propio perfil"),
+    ("perfil:editar", "perfil", "editar", "Editar propio perfil"),
+    ("mensajeria:ver", "mensajeria", "ver", "Ver mensajería"),
+    ("mensajeria:enviar", "mensajeria", "enviar", "Enviar mensajes"),
 ]
 
 async def seed() -> None:

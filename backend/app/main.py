@@ -32,11 +32,16 @@ from app.api.v1.routers.equipos import router as equipos_router
 from app.api.v1.routers.estructura_academica import router as ea_router
 from app.api.v1.routers.guardias import router as guardias_router
 from app.api.v1.routers.health import router as health_router
+from app.api.v1.routers.inbox import router as inbox_router
+from app.api.v1.routers.perfil import router as perfil_router
 from app.api.v1.routers.padron import router as padron_router
 from app.api.v1.routers.roles import router as roles_router
 from app.api.v1.routers.impersonacion import router as impersonacion_router
 from app.api.v1.routers.analisis import router as analisis_router
+from app.api.v1.routers.facturas import facturas_router
+from app.api.v1.routers.liquidaciones import liquidaciones_router
 from app.api.v1.routers.programas import programas_router
+from app.api.v1.routers.salarios import salarios_router
 from app.api.v1.routers.tareas import router as tareas_router
 from app.api.v1.routers.usuarios import router as usuarios_router
 from app.core.config import get_settings
@@ -123,7 +128,12 @@ def create_app() -> FastAPI:
     app.include_router(avisos_router, prefix="/api/v1")
     app.include_router(tareas_router, prefix="/api/v1")
     app.include_router(coloquios_router, prefix="/api/v1")
+    app.include_router(liquidaciones_router, prefix="/api/v1")
+    app.include_router(facturas_router, prefix="/api/v1")
+    app.include_router(salarios_router, prefix="/api/v1")
     app.include_router(programas_router, prefix="/api/v1")
+    app.include_router(perfil_router, prefix="/api/v1")
+    app.include_router(inbox_router, prefix="/api/v1")
 
     logger.info(
         "Routers registrados",

@@ -13,7 +13,7 @@ import uuid
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.routers.audit_log import AuditLogResponse
+from app.schemas.auditoria import AuditLogResponse
 from app.core.dependencies import get_current_user, get_db, require_permission
 from app.schemas.auth import CurrentUser
 from app.schemas.auditoria import (

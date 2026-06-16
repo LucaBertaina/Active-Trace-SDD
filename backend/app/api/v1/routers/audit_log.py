@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.dependencies import get_current_user, get_db, require_permission
 from app.repositories.audit_log_repository import AuditLogRepository
 from app.schemas.auth import CurrentUser
+from app.schemas.auditoria import AuditLogResponse
 
 router = APIRouter(prefix="/audit-log", tags=["audit-log"])
 
@@ -24,23 +25,6 @@ router = APIRouter(prefix="/audit-log", tags=["audit-log"])
 # ══════════════════════════════════════════════════════════════════════════════
 # Schemas
 # ══════════════════════════════════════════════════════════════════════════════
-
-
-class AuditLogResponse(BaseModel):
-    """Individual audit log entry returned by the API."""
-
-    model_config = ConfigDict(extra="forbid", from_attributes=True)
-
-    id: uuid.UUID
-    fecha_hora: datetime
-    actor_id: uuid.UUID
-    impersonado_id: uuid.UUID | None = None
-    materia_id: uuid.UUID | None = None
-    accion: str
-    detalle: dict | None = None
-    filas_afectadas: int = 0
-    ip: str
-    user_agent: str | None = None
 
 
 class AuditLogListResponse(BaseModel):
