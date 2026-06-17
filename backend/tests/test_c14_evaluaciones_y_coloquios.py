@@ -1005,11 +1005,16 @@ class TestEvaluacionService:
         cohorte = await _seed_cohorte(test_session, tenant.id, carrera.id)
         materia = await _seed_materia(test_session, tenant.id)
         alumno = await _seed_user(test_session, tenant.id)
+        actor = await _seed_user(
+            test_session, tenant.id,
+            email="profesor@test.com", nombre="Profesor", apellidos="Actor",
+        )
         return {
             "tenant_id": tenant.id,
             "materia_id": materia.id,
             "cohorte_id": cohorte.id,
             "alumno_id": alumno.id,
+            "actor_id": actor.id,
         }
 
     # ── Crear convocatoria ──────────────────────────────────────────────────
@@ -1041,7 +1046,7 @@ class TestEvaluacionService:
                 ),
             ],
         )
-        evaluacion = await svc.crear_convocatoria(data, actor_id=tenant_id)
+        evaluacion = await svc.crear_convocatoria(data, actor_id=ctx["actor_id"])
 
         assert evaluacion.id is not None
         assert evaluacion.tipo == TipoEvaluacion.COLOQUIO
@@ -1068,7 +1073,7 @@ class TestEvaluacionService:
             turnos=[],
         )
         with pytest.raises(HTTPException) as exc:
-            await svc.crear_convocatoria(data, actor_id=ctx["tenant_id"])
+            await svc.crear_convocatoria(data, actor_id=ctx["actor_id"])
         assert exc.value.status_code == 422
 
     # ── Importar convocados ─────────────────────────────────────────────────
@@ -1295,7 +1300,7 @@ class TestEvaluacionService:
         count = await svc.registrar_resultados(
             ev.id,
             [{"alumno_id": ctx["alumno_id"], "nota_final": "8"}],
-            actor_id=ctx["tenant_id"],
+            actor_id=ctx["actor_id"],
         )
         assert count == 1
 
@@ -1317,7 +1322,7 @@ class TestEvaluacionService:
             await svc.registrar_resultados(
                 ev.id,
                 [{"alumno_id": ctx["alumno_id"], "nota_final": "8"}],
-                actor_id=ctx["tenant_id"],
+                actor_id=ctx["actor_id"],
             )
         assert exc.value.status_code == 422
 
@@ -1361,7 +1366,7 @@ class TestEvaluacionService:
         await svc.registrar_resultados(
             ev.id,
             [{"alumno_id": ctx["alumno_id"], "nota_final": "8"}],
-            actor_id=ctx["tenant_id"],
+            actor_id=ctx["actor_id"],
         )
 
         metrics = await svc.obtener_metricas()
@@ -1508,7 +1513,7 @@ class TestEvaluacionService:
         await svc.registrar_resultados(
             ev.id,
             [{"alumno_id": ctx["alumno_id"], "nota_final": "8"}],
-            actor_id=ctx["tenant_id"],
+            actor_id=ctx["actor_id"],
         )
 
         resultados = await svc.obtener_resultados(ev.id)
@@ -1539,12 +1544,12 @@ class TestEvaluacionService:
         await svc.registrar_resultados(
             ev.id,
             [{"alumno_id": ctx["alumno_id"], "nota_final": "8"}],
-            actor_id=ctx["tenant_id"],
+            actor_id=ctx["actor_id"],
         )
         await svc.registrar_resultados(
             ev.id,
             [{"alumno_id": ctx["alumno_id"], "nota_final": "10"}],
-            actor_id=ctx["tenant_id"],
+            actor_id=ctx["actor_id"],
         )
 
         resultados = await svc.obtener_resultados(ev.id)
@@ -1663,7 +1668,7 @@ class TestEvaluacionService:
         await svc.registrar_resultados(
             ev.id,
             [{"alumno_id": ctx["alumno_id"], "nota_final": "8"}],
-            actor_id=ctx["tenant_id"],
+            actor_id=ctx["actor_id"],
         )
 
         result = await test_session.execute(
@@ -1691,6 +1696,7 @@ class TestFechaAcademicaService:
         from sqlalchemy import select
 
         tenant = await _seed_tenant(test_session)
+        actor = await _seed_user(test_session, tenant.id, email="fa@test.com")
         carrera = await _seed_carrera(test_session, tenant.id)
         cohorte = await _seed_cohorte(test_session, tenant.id, carrera.id)
         materia = await _seed_materia(test_session, tenant.id)
@@ -1705,7 +1711,7 @@ class TestFechaAcademicaService:
             fecha=date(2026, 8, 15),
             titulo="1er Parcial",
         )
-        fa = await svc.crear(data, actor_id=tenant.id)
+        fa = await svc.crear(data, actor_id=actor.id)
         assert fa.id is not None
         assert fa.titulo == "1er Parcial"
 
@@ -1723,6 +1729,7 @@ class TestFechaAcademicaService:
         WHEN listing with materia filter
         THEN only matching fechas are returned."""
         tenant = await _seed_tenant(test_session)
+        actor = await _seed_user(test_session, tenant.id, email="fa-list@test.com")
         carrera = await _seed_carrera(test_session, tenant.id)
         cohorte = await _seed_cohorte(test_session, tenant.id, carrera.id)
         materia1 = await _seed_materia(test_session, tenant.id)
@@ -1736,7 +1743,7 @@ class TestFechaAcademicaService:
                 materia_id=m_id, cohorte_id=cohorte.id,
                 tipo=TipoEvaluacion.PARCIAL, numero=1, periodo="2026-1",
                 fecha=date(2026, 8, 15), titulo="Test",
-            ), actor_id=tenant.id)
+            ), actor_id=actor.id)
 
         result = await svc.listar(materia_id=materia1.id)
         assert len(result) == 1
@@ -1759,6 +1766,7 @@ class TestFechaAcademicaService:
         WHEN updating its titulo
         THEN the change is persisted."""
         tenant = await _seed_tenant(test_session)
+        actor = await _seed_user(test_session, tenant.id, email="fa-upd@test.com")
         carrera = await _seed_carrera(test_session, tenant.id)
         cohorte = await _seed_cohorte(test_session, tenant.id, carrera.id)
         materia = await _seed_materia(test_session, tenant.id)
@@ -1768,7 +1776,7 @@ class TestFechaAcademicaService:
             materia_id=materia.id, cohorte_id=cohorte.id,
             tipo=TipoEvaluacion.PARCIAL, numero=1, periodo="2026-1",
             fecha=date(2026, 8, 15), titulo="Original",
-        ), actor_id=tenant.id)
+        ), actor_id=actor.id)
 
         updated = await svc.actualizar(fa.id, FechaAcademicaUpdate(titulo="Actualizado"))
         assert updated.titulo == "Actualizado"
@@ -1780,6 +1788,7 @@ class TestFechaAcademicaService:
         WHEN soft-deleting it
         THEN it is no longer returned by obtener."""
         tenant = await _seed_tenant(test_session)
+        actor = await _seed_user(test_session, tenant.id, email="fa-del@test.com")
         carrera = await _seed_carrera(test_session, tenant.id)
         cohorte = await _seed_cohorte(test_session, tenant.id, carrera.id)
         materia = await _seed_materia(test_session, tenant.id)
@@ -1789,7 +1798,7 @@ class TestFechaAcademicaService:
             materia_id=materia.id, cohorte_id=cohorte.id,
             tipo=TipoEvaluacion.PARCIAL, numero=1, periodo="2026-1",
             fecha=date(2026, 8, 15), titulo="Test",
-        ), actor_id=tenant.id)
+        ), actor_id=actor.id)
 
         await svc.eliminar(fa.id)
         with pytest.raises(HTTPException) as exc:

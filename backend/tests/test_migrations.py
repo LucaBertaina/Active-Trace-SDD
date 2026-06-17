@@ -107,6 +107,32 @@ def _drop_all_tables():
     _asyncio.run(_drop())
 
 
+def _restore_all_tables():
+    """Re-create ALL tables in the test database via model metadata.
+
+    Called after migration tests to restore tables that were dropped
+    during the migration test cycle, preventing contamination for
+    subsequent non-migration test files.
+    """
+    from app.core.database import Base
+    from sqlalchemy import create_engine
+
+    sync_url = TEST_DB_URL.replace("+asyncpg", "")
+    engine = create_engine(sync_url)
+    try:
+        import app.models  # noqa: F401 — registers all models
+        Base.metadata.create_all(engine, checkfirst=True)
+    finally:
+        engine.dispose()
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _restore_after_migration_module():
+    """Module-scoped cleanup: restores all tables after migration tests."""
+    yield
+    _restore_all_tables()
+
+
 @pytest.mark.requires_db
 def test_migration_001_applies_and_rolls_back():
     """GIVEN the test database
@@ -324,7 +350,7 @@ def test_migration_003_applies_and_rolls_back():
             assert rol_count == 7, f"Expected 7 roles, got {rol_count}"
 
             permiso_count = await conn.fetchval("SELECT COUNT(*) FROM permiso")
-            assert permiso_count == 22, f"Expected 22 permissions, got {permiso_count}"
+            assert permiso_count == 27, f"Expected 27 permissions, got {permiso_count}"
 
             rp_count = await conn.fetchval("SELECT COUNT(*) FROM rol_permiso")
             assert rp_count > 0, "Expected non-zero rol_permiso entries"

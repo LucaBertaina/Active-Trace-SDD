@@ -88,6 +88,7 @@ async def _seed_salary_grid(session: AsyncSession, tenant_id: uuid.UUID) -> dict
     Creates:
     - One SalarioBase for PROFESOR: 1000
     - One SalarioBase for TUTOR: 500
+    - One SalarioBase for NEXO: 500
     - One SalarioPlus for (LABORATORIO, PROFESOR): 200
     - One SalarioPlus for (TRABAJO_FINAL, PROFESOR): 150
 
@@ -107,6 +108,13 @@ async def _seed_salary_grid(session: AsyncSession, tenant_id: uuid.UUID) -> dict
         desde=date(2026, 1, 1),
     )
     session.add(base_tutor)
+    base_nexo = SalarioBase(
+        tenant_id=tenant_id,
+        rol="NEXO",
+        monto=Decimal("500"),
+        desde=date(2026, 1, 1),
+    )
+    session.add(base_nexo)
     plus_lab = SalarioPlus(
         tenant_id=tenant_id,
         grupo="LABORATORIO",
@@ -129,6 +137,7 @@ async def _seed_salary_grid(session: AsyncSession, tenant_id: uuid.UUID) -> dict
     return {
         "base_prof_id": base_prof.id,
         "base_tutor_id": base_tutor.id,
+        "base_nexo_id": base_nexo.id,
         "plus_lab_id": plus_lab.id,
         "plus_tf_id": plus_tf.id,
     }
@@ -145,8 +154,14 @@ async def _seed_academic_structure(
 
     Returns dict with all generated IDs.
     """
+    # NOTE: flush Tenant before Carrera is intentional. SQLAlchemy 2.0.48
+    # UoW fails to sort inserts by FK when the FK is defined via a mixin
+    # (TenantScopedMixin) against Tenant (which is the root entity without
+    # tenant_id). Without this explicit flush, Carrera's INSERT happens
+    # before Tenant's, causing ForeignKeyViolation.
     tenant = Tenant(id=tenant_id, name="Test Tenant", slug=f"test-{tenant_id.hex[:8]}")
     session.add(tenant)
+    await session.flush()
 
     carrera = Carrera(tenant_id=tenant_id, nombre="Test Carrera", codigo="TST")
     session.add(carrera)
@@ -162,46 +177,82 @@ async def _seed_academic_structure(
     session.add(cohorte)
     await session.flush()
 
-    # Roles
-    profe_role = Rol(nombre="PROFESOR", descripcion="Professor")
-    session.add(profe_role)
-    tutor_role = Rol(nombre="TUTOR", descripcion="Tutor")
-    session.add(tutor_role)
-    nexo_role = Rol(nombre="NEXO", descripcion="Nexo")
-    session.add(nexo_role)
-    await session.flush()
+    # Roles (get-or-create: Rol is global, not tenant-scoped)
+    role_names = {}
+    for nombre, descripcion in [
+        ("PROFESOR", "Professor"),
+        ("TUTOR", "Tutor"),
+        ("NEXO", "Nexo"),
+        ("FINANZAS", "Finanzas"),
+        ("ADMIN", "Administrator"),
+    ]:
+        existing = await session.execute(
+            _select(Rol).where(Rol.nombre == nombre)
+        )
+        r = existing.unique().scalar_one_or_none()
+        if r is None:
+            r = Rol(nombre=nombre, descripcion=descripcion)
+            session.add(r)
+            await session.flush()
+        role_names[nombre] = r
 
-    # Permissions
-    for codigo in [
+    profe_role = role_names["PROFESOR"]
+    tutor_role = role_names["TUTOR"]
+    nexo_role = role_names["NEXO"]
+    finanzas_role = role_names["FINANZAS"]
+    admin_role = role_names["ADMIN"]
+
+    # Permissions (get-or-create: Permiso is global, not tenant-scoped)
+    permiso_codes = [
         "liquidaciones:ver", "liquidaciones:calcular", "liquidaciones:cerrar",
         "liquidaciones:exportar", "liquidaciones:configurar-salarios",
         "liquidaciones:gestionar-facturas",
-    ]:
-        p = Permiso(codigo=codigo, modulo="liquidaciones", accion=codigo.split(":")[1])
+        "estructura:gestionar",
+    ]
+    for codigo in permiso_codes:
+        existing = await session.execute(
+            _select(Permiso).where(Permiso.codigo == codigo)
+        )
+        if existing.unique().scalar_one_or_none() is not None:
+            continue
+        modulo, accion = codigo.split(":", 1)
+        p = Permiso(
+            codigo=codigo,
+            modulo=modulo,
+            accion=accion,
+            descripcion=codigo,
+        )
         session.add(p)
     await session.flush()
 
-    # Assign permissions to FINANZAS
-    finanzas_role = Rol(nombre="FINANZAS", descripcion="Finanzas")
-    session.add(finanzas_role)
-    await session.flush()
-
+    # Assign permissions to FINANZAS (skip if already assigned)
     all_permisos = await session.execute(_select(Permiso))
     for permiso in all_permisos.unique().scalars().all():
-        rp = RolPermiso(rol_id=finanzas_role.id, permiso_id=permiso.id, alcance="global")
-        session.add(rp)
+        rp_exists = await session.execute(
+            _select(RolPermiso).where(
+                RolPermiso.rol_id == finanzas_role.id,
+                RolPermiso.permiso_id == permiso.id,
+            )
+        )
+        if rp_exists.unique().scalar_one_or_none() is None:
+            rp = RolPermiso(rol_id=finanzas_role.id, permiso_id=permiso.id, alcance="global")
+            session.add(rp)
 
-    # Also assign liquidaciones:ver to ADMIN
+    # Also assign liquidaciones:ver to ADMIN (skip if already assigned)
     admin_perm = await session.execute(
         _select(Permiso).where(Permiso.codigo == "liquidaciones:ver")
     )
     admin_perm_obj = admin_perm.unique().scalar_one_or_none()
     if admin_perm_obj:
-        admin_role = Rol(nombre="ADMIN", descripcion="Administrator")
-        session.add(admin_role)
-        await session.flush()
-        rp = RolPermiso(rol_id=admin_role.id, permiso_id=admin_perm_obj.id, alcance="global")
-        session.add(rp)
+        rp_exists = await session.execute(
+            _select(RolPermiso).where(
+                RolPermiso.rol_id == admin_role.id,
+                RolPermiso.permiso_id == admin_perm_obj.id,
+            )
+        )
+        if rp_exists.unique().scalar_one_or_none() is None:
+            rp = RolPermiso(rol_id=admin_role.id, permiso_id=admin_perm_obj.id, alcance="global")
+            session.add(rp)
     await session.flush()
 
     # Materias
@@ -295,7 +346,7 @@ async def _seed_academic_structure(
             materia_id=materia_lab.id,
             cohorte_id=cohorte.id,
             desde=date(2026, 1, 1),
-            comisiones=[{"nombre": "Comision A"}, {"nombre": "Comision B"}],
+            comisiones=["Comision A", "Comision B"],
         ),
         Asignacion(
             tenant_id=tenant_id,
@@ -304,7 +355,7 @@ async def _seed_academic_structure(
             materia_id=materia_tf.id,
             cohorte_id=cohorte.id,
             desde=date(2026, 1, 1),
-            comisiones=[{"nombre": "Comision C"}],
+            comisiones=["Comision C"],
         ),
         Asignacion(
             tenant_id=tenant_id,
@@ -313,7 +364,7 @@ async def _seed_academic_structure(
             materia_id=materia_lab.id,
             cohorte_id=cohorte.id,
             desde=date(2026, 1, 1),
-            comisiones=[{"nombre": "Comision A"}],
+            comisiones=["Comision A"],
         ),
         Asignacion(
             tenant_id=tenant_id,
@@ -322,7 +373,7 @@ async def _seed_academic_structure(
             materia_id=materia_lab.id,
             cohorte_id=cohorte.id,
             desde=date(2026, 1, 1),
-            comisiones=[{"nombre": "Comision A"}],
+            comisiones=["Comision A"],
         ),
         Asignacion(
             tenant_id=tenant_id,
@@ -331,7 +382,7 @@ async def _seed_academic_structure(
             materia_id=materia_lab.id,
             cohorte_id=cohorte.id,
             desde=date(2026, 1, 1),
-            comisiones=[{"nombre": "Comision A"}],
+            comisiones=["Comision A"],
         ),
     ]
     for a in asignaciones:
@@ -345,7 +396,7 @@ async def _seed_academic_structure(
             materia_id=materia_no_grupo.id,
             cohorte_id=cohorte.id,
             desde=date(2026, 1, 1),
-            comisiones=[{"nombre": "Comision Unica"}],
+            comisiones=["Comision Unica"],
         ))
 
     await session.flush()
@@ -791,10 +842,11 @@ class TestLiquidacionServicePreview:
             actor_id=data["profe_user_id"],
         )
 
-        # Use a future period with no active asignaciones
+        # Use a period before the seed's desde (2026-01-01), so no
+        # asignaciones are active (they have desde=2026-01-01).
         items, kpis = await service.calcular_preview(
             cohorte_id=data["cohorte_id"],
-            periodo="2099-01",
+            periodo="2025-12",
         )
 
         assert len(items) == 0
@@ -1750,6 +1802,9 @@ class TestMateriaGrupoPlusAPI:
             tenant_id=data["tenant_id"],
         )
 
+        from app.core.tenancy import set_tenant
+        set_tenant(data["tenant_id"])
+
         async def override_get_current_user():
             return user
 
@@ -1764,7 +1819,7 @@ class TestMateriaGrupoPlusAPI:
         }
         async with AsyncClient(transport=transport, base_url="http://test") as client:
             response = await client.post(
-                "/api/v1/estructura/materias",
+                "/api/v1/admin/materias",
                 json=materia_data,
             )
 
@@ -1773,17 +1828,21 @@ class TestMateriaGrupoPlusAPI:
 
     async def test_create_materia_with_grupo_plus(self, test_app, test_session):
         """GIVEN valid materia data with grupo_plus
-        WHEN POST /api/v1/estructura/materias
+        WHEN POST /api/v1/materias
         THEN materia is created with grupo_plus."""
         data = await _seed_academic_structure(test_session, TENANT_A)
-        # Need to set up auth properly — use FINANZAS role for the user
+        from app.core.dependencies import get_current_user, get_db
+
+        # Use a user_id NOT in the DB → resolve_effective_permissions
+        # falls back to CurrentUser.roles=["FINANZAS"] (legacy path).
         user = _make_user(
             roles=["FINANZAS"],
-            user_id=data["profe_user_id"],
+            user_id=uuid.uuid4(),
             tenant_id=data["tenant_id"],
         )
 
-        from app.core.dependencies import get_current_user, get_db
+        from app.core.tenancy import set_tenant
+        set_tenant(data["tenant_id"])
 
         async def override_get_current_user():
             return user
@@ -1794,10 +1853,10 @@ class TestMateriaGrupoPlusAPI:
         transport = ASGITransport(app=test_app)
         async with AsyncClient(transport=transport, base_url="http://test") as client:
             response = await client.post(
-                "/api/v1/estructura/materias",
+                "/api/v1/admin/materias",
                 json={
-                    "codigo": "LAB101",
-                    "nombre": "Laboratorio 101",
+                    "codigo": "GRUPO101",
+                    "nombre": "Materia con Grupo",
                     "grupo_plus": "LABORATORIO",
                 },
             )
@@ -1810,16 +1869,19 @@ class TestMateriaGrupoPlusAPI:
 
     async def test_create_materia_without_grupo_plus(self, test_app, test_session):
         """GIVEN valid materia data without grupo_plus
-        WHEN POST /api/v1/estructura/materias
+        WHEN POST /api/v1/materias
         THEN materia is created with grupo_plus=None."""
         data = await _seed_academic_structure(test_session, TENANT_A)
         from app.core.dependencies import get_current_user, get_db
 
         user = _make_user(
             roles=["FINANZAS"],
-            user_id=data["profe_user_id"],
+            user_id=uuid.uuid4(),
             tenant_id=data["tenant_id"],
         )
+
+        from app.core.tenancy import set_tenant
+        set_tenant(data["tenant_id"])
 
         async def override_get_current_user():
             return user
@@ -1830,7 +1892,7 @@ class TestMateriaGrupoPlusAPI:
         transport = ASGITransport(app=test_app)
         async with AsyncClient(transport=transport, base_url="http://test") as client:
             response = await client.post(
-                "/api/v1/estructura/materias",
+                "/api/v1/admin/materias",
                 json={
                     "codigo": "TEORIA101",
                     "nombre": "Teoría 101",
@@ -1860,7 +1922,7 @@ def _run_alembic(*args: str) -> str:
     import subprocess
     import sys
 
-    alembic_dir = os.path.join(os.path.dirname(__file__), "..", "backend")
+    alembic_dir = os.path.join(os.path.dirname(__file__), "..")
     env = {**os.environ, "DATABASE_URL": TEST_DB_URL}
     result = subprocess.run(
         [sys.executable, "-m", "alembic", *args],
@@ -2016,3 +2078,21 @@ def test_migration_c18_applies_and_rolls_back():
     # ── Apply remaining migrations (017 etc.) for ddl_setup compat ─
     _run_alembic("upgrade", "head")
     assert _table_exists("liquidacion"), "liquidacion should still exist at head"
+
+    # ── Restore ALL model tables for subsequent tests ─────────────
+    _restore_all_tables()
+
+
+def _restore_all_tables():
+    """Re-create ALL tables in the test database via model metadata."""
+    from sqlalchemy import create_engine
+    from app.core.database import Base
+
+    import app.models  # noqa: F401 — registers all models in Base.metadata
+
+    sync_url = TEST_DB_URL.replace("+asyncpg", "")
+    engine = create_engine(sync_url)
+    try:
+        Base.metadata.create_all(engine, checkfirst=True)
+    finally:
+        engine.dispose()

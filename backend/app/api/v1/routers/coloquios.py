@@ -158,6 +158,47 @@ async def obtener_metricas(
 
 
 # ══════════════════════════════════════════════════════════════════════════════
+# Disponibles y Agenda — static paths MUST be declared before {id}
+# ══════════════════════════════════════════════════════════════════════════════
+
+
+@router.get(
+    "/coloquios/disponibles",
+    response_model=list[dict],
+)
+async def listar_disponibles_para_alumno(
+    _: None = Depends(require_permission("evaluaciones:reservar")),
+    service: EvaluacionService = Depends(_get_evaluacion_service),
+    current_user: CurrentUser = Depends(get_current_user),
+):
+    """List available evaluation calls for the authenticated student."""
+    disponibles = await service.listar_disponibles_para_alumno(current_user.id)
+    return disponibles
+
+
+@router.get(
+    "/coloquios/agenda",
+    response_model=list[AgendaItemResponse],
+)
+async def obtener_agenda(
+    materia_id: uuid.UUID | None = Query(default=None),
+    fecha_desde: str | None = Query(default=None),
+    fecha_hasta: str | None = Query(default=None),
+    estado: EstadoReserva | None = Query(default=None),
+    _: None = Depends(require_permission("estructura:gestionar")),
+    service: EvaluacionService = Depends(_get_evaluacion_service),
+):
+    """Get consolidated agenda of all reservations."""
+    items = await service.obtener_agenda(
+        materia_id=materia_id,
+        fecha_desde=fecha_desde,
+        fecha_hasta=fecha_hasta,
+        estado=estado,
+    )
+    return [AgendaItemResponse(**i) for i in items]
+
+
+# ══════════════════════════════════════════════════════════════════════════════
 # Convocatorias (F7.3, F7.4)
 # ══════════════════════════════════════════════════════════════════════════════
 
@@ -271,27 +312,6 @@ async def eliminar_convocado(
     service: EvaluacionService = Depends(_get_evaluacion_service),
 ):
     """Remove a convened student from an evaluation call."""
-    await service.eliminar_convocado(id, alumno_id)
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# Reservas de ALUMNO (FL-07)
-# ══════════════════════════════════════════════════════════════════════════════
-
-
-@router.get(
-    "/coloquios/disponibles",
-    response_model=list[dict],
-)
-async def listar_disponibles_para_alumno(
-    _: None = Depends(require_permission("evaluaciones:reservar")),
-    service: EvaluacionService = Depends(_get_evaluacion_service),
-    current_user: CurrentUser = Depends(get_current_user),
-):
-    """List available evaluation calls for the authenticated student."""
-    disponibles = await service.listar_disponibles_para_alumno(current_user.id)
-    return disponibles
-
 
 @router.post(
     "/coloquios/{id}/turnos/{turno_id}/reservar",
@@ -371,30 +391,3 @@ async def registrar_resultados(
         actor_id=current_user.id,
     )
     return {"registrados": count}
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# Agenda
-# ══════════════════════════════════════════════════════════════════════════════
-
-
-@router.get(
-    "/coloquios/agenda",
-    response_model=list[AgendaItemResponse],
-)
-async def obtener_agenda(
-    materia_id: uuid.UUID | None = Query(default=None),
-    fecha_desde: str | None = Query(default=None),
-    fecha_hasta: str | None = Query(default=None),
-    estado: EstadoReserva | None = Query(default=None),
-    _: None = Depends(require_permission("estructura:gestionar")),
-    service: EvaluacionService = Depends(_get_evaluacion_service),
-):
-    """Get consolidated agenda of all reservations."""
-    items = await service.obtener_agenda(
-        materia_id=materia_id,
-        fecha_desde=fecha_desde,
-        fecha_hasta=fecha_hasta,
-        estado=estado,
-    )
-    return [AgendaItemResponse(**i) for i in items]

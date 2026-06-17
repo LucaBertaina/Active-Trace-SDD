@@ -905,6 +905,7 @@ class TestMateriaSchemas:
             codigo="PROG_I",
             nombre="Programacion I",
             estado="ACTIVA",
+            grupo_plus=None,
             created_at=now,
             updated_at=now,
         )
