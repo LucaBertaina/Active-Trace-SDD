@@ -43,7 +43,7 @@ export function Sidebar({ items, mobileOpen, onMobileClose }: SidebarProps) {
 
       <aside
         className={cn(
-          'fixed left-0 top-0 z-50 flex h-full flex-col border-r bg-sidebar transition-all duration-300 md:relative md:z-0',
+          'fixed left-0 top-0 z-50 flex h-full flex-col sidebar-glass transition-all duration-300 md:relative md:z-0',
           collapsed ? 'w-16' : 'w-64',
           mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
         )}

@@ -72,9 +72,39 @@ LoginResult = Union[TokenPair, TempTokenResult]
 # ── Public API ───────────────────────────────────────────────────────────
 
 
+async def _find_user_across_tenants(
+    db: AsyncSession,
+    email: str,
+) -> User | None:
+    """Search for a user by email across all active tenants.
+
+    Used when the client does **not** provide an ``X-Tenant-ID`` header.
+    Iterates active tenants and returns the first matching user.
+
+    Args:
+        db: Async database session.
+        email: User's email address.
+
+    Returns:
+        The first matching ``User``, or ``None`` if not found in any tenant.
+    """
+    from app.repositories.tenant import TenantRepository
+
+    tenant_repo = TenantRepository(db)
+    tenants = await tenant_repo.get_active()
+
+    for tenant in tenants:
+        user_repo = UserRepository(db, tenant_id=tenant.id)
+        user = await user_repo.find_by_email(tenant.id, email)
+        if user is not None:
+            return user
+
+    return None
+
+
 async def authenticate_user(
     db: AsyncSession,
-    tenant_id: uuid.UUID,
+    tenant_id: uuid.UUID | None,
     email: str,
     password: str,
 ) -> User | None:
@@ -82,7 +112,8 @@ async def authenticate_user(
 
     Args:
         db: Async database session.
-        tenant_id: Tenant to scope the lookup to.
+        tenant_id: Tenant to scope the lookup to, or ``None`` to search
+            across all active tenants.
         email: User's email address.
         password: User's plaintext password.
 
@@ -92,8 +123,11 @@ async def authenticate_user(
     Raises:
         InactiveUserError: If the user's ``is_active`` is ``False``.
     """
-    user_repo = UserRepository(db, tenant_id=tenant_id)
-    user = await user_repo.find_by_email(tenant_id, email)
+    if tenant_id is not None:
+        user_repo = UserRepository(db, tenant_id=tenant_id)
+        user = await user_repo.find_by_email(tenant_id, email)
+    else:
+        user = await _find_user_across_tenants(db, email)
 
     if user is None:
         return None
@@ -109,7 +143,7 @@ async def authenticate_user(
 
 async def login(
     db: AsyncSession,
-    tenant_id: uuid.UUID,
+    tenant_id: uuid.UUID | None,
     email: str,
     password: str,
 ) -> LoginResult | None:

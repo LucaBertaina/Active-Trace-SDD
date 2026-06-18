@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   DollarSign,
   ClipboardCheck,
+  Settings,
   type LucideIcon,
 } from 'lucide-react'
 import type { NavItem } from '@/features/layout/types/navigation'
@@ -38,14 +39,20 @@ const ALL_NAV_ITEMS: NavItem[] = [
   {
     label: 'Liquidaciones',
     icon: DollarSign as LucideIcon,
-    path: '/liquidaciones',
-    requiredPermission: 'liquidaciones:leer',
+    path: '/finanzas/liquidaciones',
+    requiredPermission: 'liquidaciones:ver',
   },
   {
     label: 'Auditoría',
     icon: ClipboardCheck as LucideIcon,
-    path: '/auditoria',
-    requiredPermission: 'auditoria:leer',
+    path: '/admin/auditoria',
+    requiredPermission: 'auditoria:ver',
+  },
+  {
+    label: 'Admin',
+    icon: Settings as LucideIcon,
+    path: '/admin',
+    requiredPermission: 'estructura:gestionar',
   },
 ]
 

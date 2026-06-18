@@ -1,67 +1,95 @@
+/* ============================================
+   Vanguard Design System — activia-trace
+   Fuente de verdad: Stitch project "Innovative Design System Evolution"
+   ============================================ */
+
+/* Fonts — Inter (body) + Geist (headings) */
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/400-italic.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/geist-sans/400.css";
+@import "@fontsource/geist-sans/500.css";
+@import "@fontsource/geist-sans/600.css";
+@import "@fontsource/geist-sans/700.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    /* === Vanguard Color Tokens — Light Theme === */
+    --background: 231 100% 99%;           /* #f8f9ff surface */
+    --foreground: 212 63% 12%;            /* #0b1c30 on-surface */
+    --card: 0 0% 100%;                    /* white */
+    --card-foreground: 212 63% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --popover-foreground: 212 63% 12%;
+    --primary: 221.2 83.2% 53.3%;         /* #2563eb Electric Blue */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 173 84% 32%;             /* #0d9488 Soft Teal */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 225 30% 96%;                 /* #f1f3f9 */
+    --muted-foreground: 230 12% 30%;      /* #434655 on-surface-variant */
+    --accent: 246 100% 97%;              /* #eef0ff light indigo */
+    --accent-foreground: 246 77% 59%;    /* #4f46e5 Deep Indigo tertiary */
+    --destructive: 0 75% 42%;            /* #ba1a1a */
+    --destructive-foreground: 0 0% 100%;
+    --border: 231 20% 80%;               /* #c3c6d7 outline-variant */
+    --input: 231 20% 80%;
+    --ring: 221.2 83.2% 53.3%;           /* #2563eb */
+
+    /* === Vanguard Shape Tokens === */
+    --radius: 0.5rem;                     /* 8px — DEFAULT (cards, contenedores) */
+    --radius-sm: 0.25rem;                 /* 4px — inputs, fields */
+    --radius-md: 0.75rem;                 /* 12px — buttons, small cards */
+    --radius-lg: 1rem;                    /* 16px — dashboard containers, modals */
+    --radius-xl: 1.5rem;                  /* 24px — profile avatars, main containers */
+
+    /* === Vanguard Sidebar Tokens === */
+    --sidebar-background: 231 100% 99%;
+    --sidebar-foreground: 230 12% 30%;
+    --sidebar-primary: 221.2 83.2% 53.3%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 246 100% 97%;
+    --sidebar-accent-foreground: 246 77% 59%;
+    --sidebar-border: 231 20% 80%;
+    --sidebar-ring: 221.2 83.2% 53.3%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Vanguard Color Tokens — Dark Theme */
+    --background: 213 35% 20%;            /* #213145 inverse-surface */
+    --foreground: 220 100% 96%;           /* #eaf1ff inverse-on-surface */
+    --card: 213 30% 15%;
+    --card-foreground: 220 100% 96%;
+    --popover: 213 30% 15%;
+    --popover-foreground: 220 100% 96%;
+    --primary: 226 100% 85%;             /* #b4c5ff inverse-primary */
+    --primary-foreground: 213 35% 20%;
+    --secondary: 173 60% 45%;            /* lighter teal for dark bg */
+    --secondary-foreground: 213 35% 20%;
+    --muted: 213 25% 25%;
+    --muted-foreground: 220 30% 70%;
+    --accent: 246 50% 25%;
+    --accent-foreground: 220 100% 96%;
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 213 25% 25%;
+    --input: 213 25% 25%;
+    --ring: 226 100% 85%;
+
+    /* Sidebar dark */
+    --sidebar-background: 213 30% 15%;
+    --sidebar-foreground: 220 30% 70%;
+    --sidebar-primary: 226 100% 85%;
+    --sidebar-primary-foreground: 213 35% 20%;
+    --sidebar-accent: 246 50% 25%;
+    --sidebar-accent-foreground: 220 100% 96%;
+    --sidebar-border: 213 25% 25%;
+    --sidebar-ring: 226 100% 85%;
   }
 }
 
@@ -72,6 +100,87 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Geist for all headings */
+  h1, h2, h3, h4, h5, h6,
+  .font-heading {
+    font-family: 'Geist', system-ui, -apple-system, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04";
+    letter-spacing: -0.01em;
+  }
+}
+
+/* === Vanguard Utilities === */
+
+/* Glassmorphism — Level 2 (navbars, headers, modales flotantes) */
+@layer utilities {
+  .glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 0.5px solid rgba(255, 255, 255, 0.8);
+  }
+
+  .glass-dark {
+    background: rgba(33, 49, 69, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 0.5px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* Level 1 — Card elevated */
+  .card-elevated {
+    @apply bg-card border shadow-sm;
+    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.03);
+  }
+
+  /* Vanguard transition curve */
+  .transition-vanguard {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Hover lift effect */
+  .hover-lift {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0px 8px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Sidebar glass — Vanguard Level 2 */
+  .sidebar-glass {
+    background: rgba(248, 249, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-right: 0.5px solid rgba(255, 255, 255, 0.8);
+  }
+
+  .dark .sidebar-glass {
+    background: rgba(33, 49, 69, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-right: 0.5px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Header glass — Vanguard Level 2 */
+  .header-glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.8);
+  }
+
+  .dark .header-glass {
+    background: rgba(33, 49, 69, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
   }
 }

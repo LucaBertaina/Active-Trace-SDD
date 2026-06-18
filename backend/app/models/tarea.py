@@ -17,7 +17,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.models.enums import EstadoTarea
+from app.models.enums import EstadoTarea, enum_value
 from app.models.mixins import TenantScopedMixin, TimeStampedMixin
 
 
@@ -45,7 +45,7 @@ class Tarea(Base, TimeStampedMixin, TenantScopedMixin):
         UUID(as_uuid=True), ForeignKey("user.id"), nullable=False,
     )
     estado: Mapped[EstadoTarea] = mapped_column(
-        SAEnum(EstadoTarea, name="estado_tarea", create_constraint=True),
+        SAEnum(EstadoTarea, name="estado_tarea", create_constraint=True, values_callable=enum_value),
         nullable=False, default=EstadoTarea.PENDIENTE,
     )
     descripcion: Mapped[str] = mapped_column(Text, nullable=False)

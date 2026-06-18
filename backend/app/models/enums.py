@@ -181,6 +181,22 @@ class SeveridadAviso(str, enum.Enum):
     CRITICO = "Critico"
 
 
+def enum_value(enum_cls):
+    """Return the list of values for a ``str, enum.Enum`` class.
+
+    SQLAlchemy's ``Enum`` persists Python enum names by default (e.g.,
+    ``"IMPORTADO"``), but all our migrations created the DB enum types
+    with the *values* (e.g. ``"Importado"``). This callable forces
+    ``SAEnum`` to use ``.value`` instead of ``.name``, keeping the
+    Python and DB representations consistent.
+
+    Usage::
+
+        SAEnum(MyEnum, name="my_enum", values_callable=enum_value)
+    """
+    return [m.value for m in enum_cls]
+
+
 __all__ = [
     "AlcanceAviso",
     "DiaSemana",
@@ -195,4 +211,5 @@ __all__ = [
     "EstadoUsuario",
     "SeveridadAviso",
     "TipoEvaluacion",
+    "enum_value",
 ]

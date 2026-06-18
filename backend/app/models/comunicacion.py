@@ -17,7 +17,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.models.enums import EstadoComunicacion
+from app.models.enums import EstadoComunicacion, enum_value
 from app.models.mixins import TenantScopedMixin, TimeStampedMixin
 
 # ── Valid state transitions ──────────────────────────────────────────────────
@@ -75,6 +75,7 @@ class Comunicacion(Base, TimeStampedMixin, TenantScopedMixin):
             EstadoComunicacion,
             name="estado_comunicacion",
             create_constraint=True,
+            values_callable=enum_value,
         ),
         default=EstadoComunicacion.PENDIENTE,
         nullable=False,

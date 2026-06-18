@@ -8,7 +8,7 @@ interface HeaderProps {
 
 export function Header({ onMenuToggle }: HeaderProps) {
   return (
-    <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:px-6">
+    <header className="flex h-16 items-center gap-4 header-glass px-4 md:px-6">
       <Button
         variant="ghost"
         size="icon"

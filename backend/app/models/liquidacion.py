@@ -22,7 +22,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.models.enums import EstadoLiquidacion
+from app.models.enums import EstadoLiquidacion, enum_value
 from app.models.mixins import TenantScopedMixin, TimeStampedMixin
 
 
@@ -74,6 +74,7 @@ class Liquidacion(Base, TimeStampedMixin, TenantScopedMixin):
             EstadoLiquidacion,
             name="estado_liquidacion",
             create_constraint=True,
+            values_callable=enum_value,
         ),
         default=EstadoLiquidacion.ABIERTA,
         nullable=False,

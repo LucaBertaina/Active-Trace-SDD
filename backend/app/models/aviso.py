@@ -29,7 +29,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.models.enums import AlcanceAviso, SeveridadAviso
+from app.models.enums import AlcanceAviso, SeveridadAviso, enum_value
 from app.models.mixins import TenantScopedMixin, TimeStampedMixin
 
 
@@ -55,7 +55,7 @@ class Aviso(Base, TimeStampedMixin, TenantScopedMixin):
     __tablename__ = "aviso"
 
     alcance: Mapped[AlcanceAviso] = mapped_column(
-        SAEnum(AlcanceAviso, name="alcance_aviso", create_constraint=True),
+        SAEnum(AlcanceAviso, name="alcance_aviso", create_constraint=True, values_callable=enum_value),
         nullable=False,
     )
     materia_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -68,7 +68,7 @@ class Aviso(Base, TimeStampedMixin, TenantScopedMixin):
         String(100), nullable=True, default=None,
     )
     severidad: Mapped[SeveridadAviso] = mapped_column(
-        SAEnum(SeveridadAviso, name="severidad_aviso", create_constraint=True),
+        SAEnum(SeveridadAviso, name="severidad_aviso", create_constraint=True, values_callable=enum_value),
         nullable=False,
     )
     titulo: Mapped[str] = mapped_column(

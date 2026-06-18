@@ -113,6 +113,12 @@ def _restore_all_tables():
     Called after migration tests to restore tables that were dropped
     during the migration test cycle, preventing contamination for
     subsequent non-migration test files.
+
+    Uses DROP + CREATE (not checkfirst-only) so that any schema drift
+    between models and Alembic migrations (e.g. columns added to a model
+    but not in the original CREATE TABLE migration) is corrected. Without
+    this, ``checkfirst=True`` skips existing tables that may be missing
+    columns, causing ``UndefinedColumnError`` in later tests.
     """
     from app.core.database import Base
     from sqlalchemy import create_engine
@@ -121,6 +127,7 @@ def _restore_all_tables():
     engine = create_engine(sync_url)
     try:
         import app.models  # noqa: F401 — registers all models
+        Base.metadata.drop_all(engine, checkfirst=True)
         Base.metadata.create_all(engine, checkfirst=True)
     finally:
         engine.dispose()

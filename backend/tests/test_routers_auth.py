@@ -259,18 +259,21 @@ class TestLoginEndpoint:
         assert resp.status_code == 403, resp.text
 
     @pytest.mark.asyncio
-    async def test_login_without_tenant_header_returns_401(self, test_session, client):
+    async def test_login_without_tenant_header_resolves_tenant(self, test_session, client):
         """GIVEN no X-Tenant-ID header
         WHEN POST /api/v1/auth/login
-        THEN 401 (tenant_id=None cannot scope lookup)."""
+        THEN 200 (tenant auto-resolved from active tenants)."""
         tenant, user, password = await _seed_user(test_session)
 
         resp = await client.post(
             "/api/v1/auth/login",
             json={"email": "router_test@test.com", "password": password},
-            # No X-Tenant-ID header
+            # No X-Tenant-ID header — now auto-resolves
         )
-        assert resp.status_code == 401, resp.text
+        assert resp.status_code == 200, resp.text
+        data = resp.json()
+        assert "access_token" in data
+        assert "refresh_token" in data
 
 
 # ── 11.3 GREEN: POST /api/v1/auth/refresh ────────────────────────────────────

@@ -30,7 +30,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.models.enums import EstadoFactura
+from app.models.enums import EstadoFactura, enum_value
 from app.models.mixins import TenantScopedMixin, TimeStampedMixin
 
 
@@ -68,6 +68,7 @@ class Factura(Base, TimeStampedMixin, TenantScopedMixin):
             EstadoFactura,
             name="estado_factura",
             create_constraint=True,
+            values_callable=enum_value,
         ),
         default=EstadoFactura.PENDIENTE,
         nullable=False,

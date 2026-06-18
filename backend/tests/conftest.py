@@ -73,6 +73,31 @@ os.environ.setdefault("ENCRYPTION_KEY", "b" * 32)
 os.environ.setdefault("ACCESS_TOKEN_EXPIRE_MINUTES", "15")
 # ---
 
+# ── Monkeypatch: SAEnum usa .value en vez de .name ──────────────────────────
+# SQLAlchemy 2.0.48, para str, enum.Enum, extrae los labels del tipo ENUM
+# usando .name (ej: 'PENDIENTE') por defecto, pero serializa los bind params
+# usando .value (ej: 'Pendiente'). Esto causa InvalidTextRepresentationError
+# en tests porque create_all crea el tipo con .name y el insert manda .value.
+#
+# Forzamos values_callable para que AMBOS lados usen .value consistentemente.
+# El monkeypatch es transparente para todos los modelos existentes — no hay
+# que tocar ni una línea de los modelos.
+import sqlalchemy.sql.sqltypes as _sa_sqltypes
+
+_original_saenum_init = _sa_sqltypes.Enum.__init__
+
+
+def _patched_saenum_init(self, *args: object, **kwargs: object) -> None:
+    if "values_callable" not in kwargs and args:
+        enump = args[0]
+        if hasattr(enump, "__members__"):
+            kwargs["values_callable"] = lambda x: [e.value for e in x]
+    _original_saenum_init(self, *args, **kwargs)
+
+
+_sa_sqltypes.Enum.__init__ = _patched_saenum_init
+# ── Fin monkeypatch ──────────────────────────────────────────────────────────
+
 
 @pytest.fixture(scope="session")
 def event_loop():

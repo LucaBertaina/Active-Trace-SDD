@@ -31,6 +31,26 @@ const EncuentrosAdminPage = lazy(() => import('@/features/coordinacion/encuentro
 const ColoquiosDashboardPage = lazy(() => import('@/features/coordinacion/coloquios/pages/ColoquiosDashboardPage'))
 const SetupCuatrimestrePage = lazy(() => import('@/features/coordinacion/setup-cuatrimestre/pages/SetupCuatrimestrePage'))
 
+// Lazy-loaded finanzas pages
+const LiquidacionesPeriodoPage = lazy(() => import('@/features/finanzas/pages/LiquidacionesPeriodoPage'))
+const LiquidacionDetailPage = lazy(() => import('@/features/finanzas/pages/LiquidacionDetailPage'))
+const HistorialLiquidacionesPage = lazy(() => import('@/features/finanzas/pages/HistorialLiquidacionesPage'))
+const GrillaSalarialPage = lazy(() => import('@/features/finanzas/pages/GrillaSalarialPage'))
+const FacturasPage = lazy(() => import('@/features/finanzas/pages/FacturasPage'))
+
+// Lazy-loaded admin pages
+const AdminDashboardPage = lazy(() => import('@/features/admin/pages/AdminDashboardPage'))
+const CarrerasListPage = lazy(() => import('@/features/admin/pages/CarrerasListPage'))
+const CarreraFormPage = lazy(() => import('@/features/admin/pages/CarreraFormPage'))
+const CohortesListPage = lazy(() => import('@/features/admin/pages/CohortesListPage'))
+const CohorteFormPage = lazy(() => import('@/features/admin/pages/CohorteFormPage'))
+const MateriasListPage = lazy(() => import('@/features/admin/pages/MateriasListPage'))
+const MateriaFormPage = lazy(() => import('@/features/admin/pages/MateriaFormPage'))
+const UsuariosListPage = lazy(() => import('@/features/admin/pages/UsuariosListPage'))
+const UsuarioFormPage = lazy(() => import('@/features/admin/pages/UsuarioFormPage'))
+const AuditoriaDashboardPage = lazy(() => import('@/features/admin/pages/AuditoriaDashboardPage'))
+const AuditoriaLogPage = lazy(() => import('@/features/admin/pages/AuditoriaLogPage'))
+
 function SuspensePage({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<Spinner variant="full-page" size="lg" />}>
@@ -82,6 +102,189 @@ function AppRoutes() {
             {/* Legacy redirects — keep for backward compat */}
             <Route path="/equipos" element={<Navigate to="/coordinacion/equipos" replace />} />
             <Route path="/comunicaciones" element={<Navigate to="/coordinacion/avisos" replace />} />
+            <Route path="/liquidaciones" element={<Navigate to="/finanzas/liquidaciones" replace />} />
+            <Route path="/auditoria" element={<Navigate to="/admin/auditoria" replace />} />
+
+            {/* ============================================ */}
+            {/* FINANZAS — Módulo de liquidaciones          */}
+            {/* ============================================ */}
+            <Route element={<PermissionRoute permission="liquidaciones:ver" />}>
+              <Route
+                path="/finanzas/liquidaciones"
+                element={
+                  <SuspensePage>
+                    <LiquidacionesPeriodoPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/finanzas/liquidaciones/:id"
+                element={
+                  <SuspensePage>
+                    <LiquidacionDetailPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/finanzas/liquidaciones/historial"
+                element={
+                  <SuspensePage>
+                    <HistorialLiquidacionesPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/finanzas/grilla-salarial"
+                element={
+                  <SuspensePage>
+                    <GrillaSalarialPage />
+                  </SuspensePage>
+                }
+              />
+            </Route>
+
+            <Route element={<PermissionRoute permission="liquidaciones:gestionar-facturas" />}>
+              <Route
+                path="/finanzas/facturas"
+                element={
+                  <SuspensePage>
+                    <FacturasPage />
+                  </SuspensePage>
+                }
+              />
+            </Route>
+
+            {/* ============================================ */}
+            {/* ADMIN — Estructura académica                  */}
+            {/* ============================================ */}
+            <Route element={<PermissionRoute permission="estructura:gestionar" />}>
+              <Route
+                path="/admin"
+                element={
+                  <SuspensePage>
+                    <AdminDashboardPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/admin/carreras"
+                element={
+                  <SuspensePage>
+                    <CarrerasListPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/admin/carreras/nuevo"
+                element={
+                  <SuspensePage>
+                    <CarreraFormPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/admin/carreras/:id/editar"
+                element={
+                  <SuspensePage>
+                    <CarreraFormPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/admin/cohortes"
+                element={
+                  <SuspensePage>
+                    <CohortesListPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/admin/cohortes/nuevo"
+                element={
+                  <SuspensePage>
+                    <CohorteFormPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/admin/cohortes/:id/editar"
+                element={
+                  <SuspensePage>
+                    <CohorteFormPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/admin/materias"
+                element={
+                  <SuspensePage>
+                    <MateriasListPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/admin/materias/nuevo"
+                element={
+                  <SuspensePage>
+                    <MateriaFormPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/admin/materias/:id/editar"
+                element={
+                  <SuspensePage>
+                    <MateriaFormPage />
+                  </SuspensePage>
+                }
+              />
+            </Route>
+
+            <Route element={<PermissionRoute permission="usuarios:gestionar" />}>
+              <Route
+                path="/admin/usuarios"
+                element={
+                  <SuspensePage>
+                    <UsuariosListPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/admin/usuarios/nuevo"
+                element={
+                  <SuspensePage>
+                    <UsuarioFormPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/admin/usuarios/:id/editar"
+                element={
+                  <SuspensePage>
+                    <UsuarioFormPage />
+                  </SuspensePage>
+                }
+              />
+            </Route>
+
+            <Route element={<PermissionRoute permission="auditoria:ver" />}>
+              <Route
+                path="/admin/auditoria"
+                element={
+                  <SuspensePage>
+                    <AuditoriaDashboardPage />
+                  </SuspensePage>
+                }
+              />
+              <Route
+                path="/admin/auditoria/log"
+                element={
+                  <SuspensePage>
+                    <AuditoriaLogPage />
+                  </SuspensePage>
+                }
+              />
+            </Route>
 
             {/* ============================================ */}
             {/* COORDINACIÓN — Módulo completo               */}

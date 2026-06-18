@@ -17,7 +17,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.models.enums import EstadoReserva
+from app.models.enums import EstadoReserva, enum_value
 from app.models.mixins import TenantScopedMixin, TimeStampedMixin
 
 
@@ -45,7 +45,7 @@ class ReservaEvaluacion(Base, TimeStampedMixin, TenantScopedMixin):
         nullable=False,
     )
     estado: Mapped[EstadoReserva] = mapped_column(
-        SAEnum(EstadoReserva, name="estado_reserva"),
+        SAEnum(EstadoReserva, name="estado_reserva", values_callable=enum_value),
         nullable=False,
         default=EstadoReserva.ACTIVA,
     )

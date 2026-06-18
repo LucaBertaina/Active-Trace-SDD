@@ -451,7 +451,7 @@ class TestPadronServiceAudit:
         assert entry.tenant_id == TENANT_ID
         assert entry.detalle is not None
         assert entry.detalle.get("tipo") == "vaciar"
-        assert entry.detalle.get("materia_id") == str(MATERIA_A_ID)
+        assert entry.detalle.get("materia_id") == MATERIA_A_ID
         assert entry.detalle.get("versiones_afectadas") == 1
         assert entry.detalle.get("entradas_afectadas") == 2
 

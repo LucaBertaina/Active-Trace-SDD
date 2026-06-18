@@ -85,7 +85,12 @@ class Calificacion(Base, TimeStampedMixin, TenantScopedMixin):
         nullable=False, default=False,
     )
     origen: Mapped[OrigenCalificacion] = mapped_column(
-        SAEnum(OrigenCalificacion, name="origen_calificacion", create_constraint=True),
+        SAEnum(
+            OrigenCalificacion,
+            name="origen_calificacion",
+            create_constraint=True,
+            values_callable=lambda enum_cls: [m.value for m in enum_cls],
+        ),
         nullable=False,
     )
     metadata_: Mapped[dict | None] = mapped_column(

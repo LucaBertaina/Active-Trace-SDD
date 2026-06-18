@@ -39,11 +39,16 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
     Abre una sesión, la cede al handler via ``yield`` y garantiza su cierre
     en un bloque ``finally``, incluso si el handler lanza una excepción.
+    Hace **commit** al salir si todo OK, **rollback** si hay excepción.
     No se fuga conexión al pool.
     """
     session = AsyncSessionLocal()
     try:
         yield session
+        await session.commit()
+    except Exception:
+        await session.rollback()
+        raise
     finally:
         await session.close()
 

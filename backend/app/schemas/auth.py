@@ -149,3 +149,30 @@ class CurrentUser(BaseModel):
     apellidos: str
     estado: str = "ACTIVO"
     impersonado_id: uuid.UUID | None = None
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Session (user info + permissions for frontend hydration)
+# ══════════════════════════════════════════════════════════════════════════════
+
+
+class SessionUser(BaseModel):
+    """User info as exposed to the frontend session endpoint."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: uuid.UUID
+    email: str
+    nombre: str
+    apellido: str
+    rol: str
+    avatar_url: str | None = None
+
+
+class SessionResponse(BaseModel):
+    """Response for ``GET /auth/session`` — user profile + permissions."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    user: SessionUser
+    permissions: list[str]

@@ -17,7 +17,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import Base
-from app.models.enums import DiaSemana, EstadoGuardia
+from app.models.enums import DiaSemana, EstadoGuardia, enum_value
 from app.models.mixins import TenantScopedMixin, TimeStampedMixin
 
 
@@ -47,12 +47,12 @@ class Guardia(Base, TimeStampedMixin, TenantScopedMixin):
         nullable=False,
     )
     dia: Mapped[DiaSemana] = mapped_column(
-        SAEnum(DiaSemana, name="dia_semana"),
+        SAEnum(DiaSemana, name="dia_semana", values_callable=enum_value),
         nullable=False,
     )
     horario: Mapped[time] = mapped_column(Time(timezone=False), nullable=False)
     estado: Mapped[EstadoGuardia] = mapped_column(
-        SAEnum(EstadoGuardia, name="estado_guardia"),
+        SAEnum(EstadoGuardia, name="estado_guardia", values_callable=enum_value),
         nullable=False,
         default=EstadoGuardia.PENDIENTE,
     )

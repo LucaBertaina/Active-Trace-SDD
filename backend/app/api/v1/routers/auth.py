@@ -27,6 +27,8 @@ from app.schemas.auth import (
     RefreshRequest,
     RefreshResponse,
     ResetRequest,
+    SessionResponse,
+    SessionUser,
     Verify2FARequest,
 )
 from app.services import auth_service
@@ -94,6 +96,38 @@ async def login(
             expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         ).model_dump(),
         status_code=status.HTTP_200_OK,
+    )
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# GET /auth/session
+# ══════════════════════════════════════════════════════════════════════════════
+
+
+@router.get("/session", response_model=SessionResponse)
+async def get_session(
+    current_user: CurrentUser = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return the current user's profile and effective permissions.
+
+    Used by the frontend to hydrate session after login or page refresh.
+    """
+    from app.services.permiso_service import resolve_effective_permissions
+
+    permisos = await resolve_effective_permissions(
+        db, current_user.roles, user_id=current_user.id,
+    )
+
+    return SessionResponse(
+        user=SessionUser(
+            id=current_user.id,
+            email=current_user.email,
+            nombre=current_user.nombre,
+            apellido=current_user.apellidos,
+            rol=current_user.roles[0] if current_user.roles else "",
+        ),
+        permissions=sorted(permisos),
     )
 
 
