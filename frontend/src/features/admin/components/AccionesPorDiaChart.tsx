@@ -11,7 +11,7 @@ interface AccionesPorDiaChartProps {
 }
 
 export function AccionesPorDiaChart({ data, isLoading, error, onRetry }: AccionesPorDiaChartProps) {
-  const maxCantidad = data ? Math.max(...data.map((d) => d.cantidad), 1) : 1
+  const maxCantidad = data ? Math.max(...data.map((d) => d.total), 1) : 1
 
   return (
     <Card>
@@ -27,18 +27,19 @@ export function AccionesPorDiaChart({ data, isLoading, error, onRetry }: Accione
             {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>Reintentar</Button>}
           </div>
         ) : data && data.length > 0 ? (
-          <div className="flex items-end gap-1" style={{ height: 120 }}>
+          <div className="flex items-end gap-1" style={{ height: '120px' }}>
             {data.map((item) => (
               <div
                 key={item.fecha}
-                className="flex flex-1 flex-col items-center gap-1"
+                className="flex flex-1 flex-col justify-end items-center gap-1"
+                style={{ height: '100%' }}
               >
                 <div
                   className="w-full rounded-t bg-primary/80 transition-all hover:bg-primary"
                   style={{
-                    height: `${Math.max((item.cantidad / maxCantidad) * 100, 4)}%`,
+                    height: `${Math.max((item.total / maxCantidad) * 100, 4)}%`,
                   }}
-                  title={`${item.fecha}: ${item.cantidad} acciones`}
+                  title={`${item.fecha}: ${item.total} acciones`}
                 />
                 <span className="text-[10px] text-muted-foreground">
                   {new Date(item.fecha).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' })}

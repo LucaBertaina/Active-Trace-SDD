@@ -146,6 +146,14 @@ async def desactivar_carrera(
 # ══════════════════════════════════════════════════════════════════════════════
 
 
+def _to_cohorte_response(cohorte: Cohorte) -> CohorteResponse:
+    """Convert a Cohorte ORM model to CohorteResponse, populating carrera_nombre."""
+    resp = CohorteResponse.model_validate(cohorte)
+    if cohorte.carrera:
+        resp.carrera_nombre = cohorte.carrera.nombre
+    return resp
+
+
 @router.get("/cohortes", response_model=list[CohorteResponse])
 async def listar_cohortes(
     carrera_id: uuid.UUID | None = Query(default=None, description="Filter by carrera"),
@@ -156,7 +164,7 @@ async def listar_cohortes(
     tenant_id = _get_tenant_id()
     service = CohorteService(db, tenant_id=tenant_id)
     cohortes = await service.listar(carrera_id=carrera_id)
-    return [CohorteResponse.model_validate(c) for c in cohortes]
+    return [_to_cohorte_response(c) for c in cohortes]
 
 
 @router.post("/cohortes", response_model=CohorteResponse, status_code=status.HTTP_201_CREATED)
@@ -175,7 +183,7 @@ async def crear_cohorte(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
-    return CohorteResponse.model_validate(cohorte)
+    return _to_cohorte_response(cohorte)
 
 
 @router.get("/cohortes/{cohorte_id}", response_model=CohorteResponse)
@@ -188,7 +196,7 @@ async def obtener_cohorte(
     tenant_id = _get_tenant_id()
     service = CohorteService(db, tenant_id=tenant_id)
     cohorte = await service.obtener(cohorte_id)
-    return CohorteResponse.model_validate(cohorte)
+    return _to_cohorte_response(cohorte)
 
 
 @router.patch("/cohortes/{cohorte_id}", response_model=CohorteResponse)
@@ -208,7 +216,7 @@ async def actualizar_cohorte(
             status_code=status.HTTP_409_CONFLICT,
             detail=str(exc),
         ) from exc
-    return CohorteResponse.model_validate(cohorte)
+    return _to_cohorte_response(cohorte)
 
 
 @router.delete("/cohortes/{cohorte_id}", response_model=CohorteResponse)
@@ -221,7 +229,7 @@ async def desactivar_cohorte(
     tenant_id = _get_tenant_id()
     service = CohorteService(db, tenant_id=tenant_id)
     cohorte = await service.desactivar(cohorte_id)
-    return CohorteResponse.model_validate(cohorte)
+    return _to_cohorte_response(cohorte)
 
 
 # ══════════════════════════════════════════════════════════════════════════════

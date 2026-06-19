@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button } from '@/shared/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
+import { ArrowLeft } from 'lucide-react'
 import {
   Table,
   TableBody,
@@ -21,6 +23,7 @@ import { EstadoComunicacionesTable } from '@/features/admin/components/EstadoCom
 import { AuditFilterBar } from '@/features/admin/components/AuditFilterBar'
 
 export default function AuditoriaDashboardPage() {
+  const navigate = useNavigate()
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
 
@@ -43,15 +46,20 @@ export default function AuditoriaDashboardPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-heading text-2xl font-semibold tracking-tight">
-            Panel de Auditoría
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Métricas y monitoreo de actividad del sistema
-          </p>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => navigate('/admin')}>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div>
+            <h1 className="font-heading text-2xl font-semibold tracking-tight">
+              Panel de Auditoría
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Métricas y monitoreo de actividad del sistema
+            </p>
+          </div>
         </div>
-        <Button variant="outline" onClick={() => window.location.href = '/admin/auditoria/log'}>
+        <Button variant="outline" onClick={() => navigate('/admin/auditoria/log')}>
           Ver log completo
         </Button>
       </div>
@@ -107,19 +115,19 @@ export default function AuditoriaDashboardPage() {
                 <TableRow>
                   <TableHead>Docente</TableHead>
                   <TableHead>Materia</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>Fecha</TableHead>
-                  <TableHead>Detalle</TableHead>
+                  <TableHead>Acción</TableHead>
+                  <TableHead className="text-right">Cantidad</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {interaccionesQuery.data.map((item, idx) => (
                   <TableRow key={idx} className="hover:bg-primary/2">
-                    <TableCell className="font-medium">{item.docente}</TableCell>
-                    <TableCell>{item.materia}</TableCell>
-                    <TableCell>{item.tipo}</TableCell>
-                    <TableCell>{new Date(item.fecha).toLocaleDateString('es-AR')}</TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{item.detalle || '—'}</TableCell>
+                    <TableCell className="font-medium">{item.actor_nombre}</TableCell>
+                    <TableCell>{item.materia_nombre || '—'}</TableCell>
+                    <TableCell>
+                      <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{item.accion}</code>
+                    </TableCell>
+                    <TableCell className="text-right font-mono text-sm">{item.total}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -164,7 +172,9 @@ export default function AuditoriaDashboardPage() {
                       </code>
                     </div>
                     <p className="text-sm font-medium">{entry.actor}</p>
-                    <p className="text-sm text-muted-foreground">{entry.detalle}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {typeof entry.detalle === 'string' ? entry.detalle : JSON.stringify(entry.detalle)}
+                    </p>
                   </div>
                 </div>
               ))}

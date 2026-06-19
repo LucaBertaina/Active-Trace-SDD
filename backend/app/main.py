@@ -87,7 +87,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
 
     app = FastAPI(
-        title="activia-trace API",
+        title="ATrace API",
         description="Plataforma de gestión académica y trazabilidad multi-tenant",
         version="0.1.0",
         lifespan=lifespan,

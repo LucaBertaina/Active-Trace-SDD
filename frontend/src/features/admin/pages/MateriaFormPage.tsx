@@ -22,7 +22,6 @@ import { ArrowLeft } from 'lucide-react'
 const materiaSchema = z.object({
   codigo: z.string().min(1, 'Requerido').max(20),
   nombre: z.string().min(1, 'Requerido').max(200),
-  descripcion: z.string().max(500).optional(),
 })
 
 type MateriaFormValues = z.infer<typeof materiaSchema>
@@ -41,12 +40,10 @@ export default function MateriaFormPage() {
     defaultValues: {
       codigo: '',
       nombre: '',
-      descripcion: '',
     },
     values: materia ? {
       codigo: materia.codigo,
       nombre: materia.nombre,
-      descripcion: materia.descripcion ?? '',
     } : undefined,
   })
 
@@ -119,19 +116,7 @@ export default function MateriaFormPage() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="descripcion"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Descripción (opcional)</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Descripción de la materia" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+
               <div className="flex gap-4">
                 <Button type="submit" disabled={crearMutation.isPending || actualizarMutation.isPending}>
                   {isEditing ? 'Actualizar' : 'Crear'} materia

@@ -60,7 +60,7 @@ export function AuditoriaLogTable({ data, isLoading, error, onRetry }: Auditoria
               </TableCell>
               <TableCell>{entry.materia || '—'}</TableCell>
               <TableCell className="max-w-xs truncate text-sm text-muted-foreground">
-                {entry.detalle}
+                {typeof entry.detalle === 'string' ? entry.detalle : JSON.stringify(entry.detalle)}
               </TableCell>
               <TableCell className="font-mono text-xs">{entry.ip || '—'}</TableCell>
             </TableRow>

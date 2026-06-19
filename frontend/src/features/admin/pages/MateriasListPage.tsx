@@ -5,7 +5,7 @@ import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog'
 import { MateriaTable } from '@/features/admin/components/MateriaTable'
 import { useMaterias, useDesactivarMateria } from '@/features/admin/hooks/useMaterias'
 import { toast } from 'sonner'
-import { Plus } from 'lucide-react'
+import { ArrowLeft, Plus } from 'lucide-react'
 import type { Materia } from '@/features/admin/types'
 
 export default function MateriasListPage() {
@@ -28,11 +28,16 @@ export default function MateriasListPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Materias</h1>
-          <p className="text-sm text-muted-foreground">
-            Catálogo de materias del tenant
-          </p>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => navigate('/admin')}>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Materias</h1>
+            <p className="text-sm text-muted-foreground">
+              Catálogo de materias del tenant
+            </p>
+          </div>
         </div>
         <Button onClick={() => navigate('/admin/materias/nuevo')}>
           <Plus className="mr-2 h-4 w-4" />

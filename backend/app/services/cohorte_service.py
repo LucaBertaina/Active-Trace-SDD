@@ -9,6 +9,7 @@ Validates:
 from __future__ import annotations
 
 import uuid
+from datetime import date
 from logging import getLogger
 
 from fastapi import HTTPException, status
@@ -77,12 +78,16 @@ class CohorteService:
                 f"('{carrera.codigo}')"
             )
 
+        today = date.today()
+        anio = data.anio if data.anio is not None else today.year
+        vig_desde = data.vig_desde if data.vig_desde is not None else date(anio, 1, 1)
+
         entity = Cohorte(
             tenant_id=self._tenant_id,
             carrera_id=data.carrera_id,
             nombre=data.nombre,
-            anio=data.anio,
-            vig_desde=data.vig_desde,
+            anio=anio,
+            vig_desde=vig_desde,
             vig_hasta=data.vig_hasta,
             estado=EstadoEntidad(data.estado) if data.estado else EstadoEntidad.ACTIVA,
         )

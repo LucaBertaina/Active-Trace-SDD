@@ -16,6 +16,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.comunicacion import Comunicacion
 from app.models.enums import EstadoComunicacion
+from app.models.materia import Materia
+from app.models.user import User
 from app.repositories.base import BaseRepository
 
 
@@ -330,7 +332,12 @@ class ComunicacionRepository(BaseRepository[Comunicacion]):
                 self._model.materia_id,
                 self._model.estado,
                 sa_func.count().label("total"),
+                User.nombre.label("user_nombre"),
+                User.apellidos.label("user_apellidos"),
+                Materia.nombre.label("materia_nombre"),
             )
+            .join(User, self._model.enviado_por == User.id)
+            .outerjoin(Materia, self._model.materia_id == Materia.id)
             .where(
                 self._model.tenant_id == tenant_id,
                 self._model.deleted_at.is_(None),
@@ -350,6 +357,7 @@ class ComunicacionRepository(BaseRepository[Comunicacion]):
 
         query = query.group_by(
             self._model.enviado_por, self._model.materia_id, self._model.estado,
+            User.nombre, User.apellidos, Materia.nombre,
         )
         query = query.order_by(
             self._model.enviado_por, self._model.materia_id, self._model.estado,
@@ -363,6 +371,8 @@ class ComunicacionRepository(BaseRepository[Comunicacion]):
                 "materia_id": row.materia_id,
                 "estado": row.estado.value if hasattr(row.estado, "value") else row.estado,
                 "total": row.total,
+                "docente_nombre": f"{row.user_nombre} {row.user_apellidos}".strip(),
+                "materia_nombre": row.materia_nombre,
             }
             for row in rows
         ]

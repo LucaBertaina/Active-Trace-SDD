@@ -4,7 +4,6 @@ export interface Carrera {
   id: string
   codigo: string
   nombre: string
-  descripcion?: string
   activa: boolean
   created_at: string
   updated_at: string
@@ -13,7 +12,6 @@ export interface Carrera {
 export interface CarreraFormData {
   codigo: string
   nombre: string
-  descripcion?: string
   activa?: boolean
 }
 
@@ -30,14 +28,13 @@ export interface Cohorte {
 export interface CohorteFormData {
   nombre: string
   carrera_id: string
-  activo?: boolean
+  anio?: number
 }
 
 export interface Materia {
   id: string
   codigo: string
   nombre: string
-  descripcion?: string
   activa: boolean
   created_at: string
   updated_at: string
@@ -46,7 +43,6 @@ export interface Materia {
 export interface MateriaFormData {
   codigo: string
   nombre: string
-  descripcion?: string
   activa?: boolean
 }
 
@@ -93,7 +89,7 @@ export interface AuditLogEntry {
   actor: string
   actor_id: string
   accion: string
-  detalle: string
+  detalle: string | Record<string, unknown> | null
   materia?: string
   materia_id?: string
   ip?: string
@@ -101,7 +97,7 @@ export interface AuditLogEntry {
 
 export interface AccionesPorDia {
   fecha: string
-  cantidad: number
+  total: number
 }
 
 export interface EstadoComunicacion {
@@ -114,12 +110,12 @@ export interface EstadoComunicacion {
 }
 
 export interface Interaccion {
-  id: string
-  docente: string
-  materia: string
-  tipo: string
-  fecha: string
-  detalle?: string
+  actor_id: string
+  materia_id?: string
+  accion: string
+  total: number
+  actor_nombre: string
+  materia_nombre?: string
 }
 
 export interface UltimasAccionesEntry {
@@ -128,7 +124,7 @@ export interface UltimasAccionesEntry {
   actor: string
   actor_id: string
   accion: string
-  detalle: string
+  detalle: string | Record<string, unknown> | null
   materia?: string
   ip?: string
 }

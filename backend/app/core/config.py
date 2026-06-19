@@ -80,7 +80,7 @@ class Settings(BaseSettings):
 
     # --- 2FA ---
     TOTP_ISSUER_NAME: str = Field(
-        default="activia-trace",
+        default="ATrace",
         description="Nombre del issuer para el provisioning URI de TOTP",
     )
 

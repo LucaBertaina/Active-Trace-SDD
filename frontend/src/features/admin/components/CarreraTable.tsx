@@ -46,7 +46,6 @@ export function CarreraTable({ data, isLoading, error, onRetry, onEdit, onDesact
           <TableRow>
             <TableHead>Código</TableHead>
             <TableHead>Nombre</TableHead>
-            <TableHead>Descripción</TableHead>
             <TableHead>Estado</TableHead>
             <TableHead>Creación</TableHead>
             <TableHead className="text-right">Acciones</TableHead>
@@ -57,7 +56,6 @@ export function CarreraTable({ data, isLoading, error, onRetry, onEdit, onDesact
             <TableRow key={carrera.id}>
               <TableCell className="font-mono text-sm">{carrera.codigo}</TableCell>
               <TableCell className="font-medium">{carrera.nombre}</TableCell>
-              <TableCell className="text-muted-foreground">{carrera.descripcion || '—'}</TableCell>
               <TableCell>
                 <StatusBadge variant={carrera.activa ? 'active' : 'inactive'}>
                   {carrera.activa ? 'ACTIVA' : 'INACTIVA'}

@@ -20,7 +20,7 @@ class TestAppStartup:
 
         app = create_app()
         assert app is not None, "create_app() debería retornar una app"
-        assert app.title == "activia-trace API"
+        assert app.title == "ATrace API"
 
     def test_main_module_exposes_app(self):
         """WHEN se importa app.main

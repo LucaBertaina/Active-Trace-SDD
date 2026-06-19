@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import uuid
 from datetime import date, datetime
+from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -72,8 +73,8 @@ class CohorteCreate(BaseModel):
 
     carrera_id: uuid.UUID
     nombre: str = Field(..., max_length=50, description="Cohort name, unique per tenant+carrera")
-    anio: int = Field(..., ge=1900, le=2150)
-    vig_desde: date
+    anio: int | None = Field(default=None, ge=1900, le=2150, description="Defaults to current year")
+    vig_desde: date | None = Field(default=None, description="Defaults to Jan 1 of anio")
     vig_hasta: date | None = None
     estado: str | None = None
 
@@ -102,8 +103,20 @@ class CohorteResponse(BaseModel):
     vig_desde: date
     vig_hasta: date | None
     estado: str
+    activo: bool = False
+    carrera_nombre: str = ""
     created_at: datetime
     updated_at: datetime
+
+    @model_validator(mode="before")
+    @classmethod
+    def _set_activo(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            estado = data.get("estado", "INACTIVA")
+            data["activo"] = estado == "ACTIVA"
+        elif hasattr(data, "estado"):
+            data.activo = data.estado == "ACTIVA"
+        return data
 
 
 # ══════════════════════════════════════════════════════════════════════════════

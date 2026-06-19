@@ -10,6 +10,7 @@ import {
   PanelLeftClose,
 } from 'lucide-react'
 import type { NavItem } from '@/features/layout/types/navigation'
+import { Logo } from '@/shared/components/Logo'
 
 const SIDEBAR_COLLAPSED_KEY = 'trace_sidebar_collapsed'
 
@@ -55,22 +56,30 @@ export function Sidebar({ items, mobileOpen, onMobileClose }: SidebarProps) {
             collapsed ? 'justify-center' : 'justify-between',
           )}
         >
-          {!collapsed && (
-            <span className="text-lg font-bold text-sidebar-foreground">trace</span>
+          {collapsed ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-10 w-10 p-0 hover:bg-sidebar-accent"
+              onClick={toggleCollapsed}
+              title="Expandir barra lateral"
+            >
+              <Logo variant="icon" size={28} theme="inherit" className="text-sidebar-foreground" />
+            </Button>
+          ) : (
+            <>
+              <Logo variant="full" size={28} theme="inherit" className="text-sidebar-foreground" />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hidden md:flex text-sidebar-foreground hover:bg-sidebar-accent"
+                onClick={toggleCollapsed}
+                aria-label="Colapsar sidebar"
+              >
+                <PanelLeftClose className="h-4 w-4" />
+              </Button>
+            </>
           )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hidden md:flex"
-            onClick={toggleCollapsed}
-            aria-label={collapsed ? 'Expandir sidebar' : 'Colapsar sidebar'}
-          >
-            {collapsed ? (
-              <PanelLeftOpen className="h-4 w-4" />
-            ) : (
-              <PanelLeftClose className="h-4 w-4" />
-            )}
-          </Button>
         </div>
 
         {/* Mobile close */}

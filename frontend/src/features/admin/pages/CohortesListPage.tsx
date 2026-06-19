@@ -7,7 +7,7 @@ import { CohorteTable } from '@/features/admin/components/CohorteTable'
 import { useCohortes, useDesactivarCohorte } from '@/features/admin/hooks/useCohortes'
 import { useCarreras } from '@/features/admin/hooks/useCarreras'
 import { toast } from 'sonner'
-import { Plus } from 'lucide-react'
+import { ArrowLeft, Plus } from 'lucide-react'
 import type { Cohorte } from '@/features/admin/types'
 
 export default function CohortesListPage() {
@@ -33,11 +33,16 @@ export default function CohortesListPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Cohortes</h1>
-          <p className="text-sm text-muted-foreground">
-            Gestión de cohortes por carrera
-          </p>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => navigate('/admin')}>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Cohortes</h1>
+            <p className="text-sm text-muted-foreground">
+              Gestión de cohortes por carrera
+            </p>
+          </div>
         </div>
         <Button onClick={() => navigate('/admin/cohortes/nuevo')}>
           <Plus className="mr-2 h-4 w-4" />

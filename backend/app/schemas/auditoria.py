@@ -7,10 +7,11 @@ circular imports between ``dependencies → schemas → router``.
 
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_serializer
 
 
 class AuditLogResponse(BaseModel):
@@ -29,6 +30,14 @@ class AuditLogResponse(BaseModel):
     ip: str
     user_agent: str | None = None
 
+    @field_serializer("detalle")
+    @classmethod
+    def serialize_detalle(cls, v: dict | None) -> str | None:
+        """Serialize JSONB detalle to a string so frontends don't crash."""
+        if v is None:
+            return None
+        return json.dumps(v, ensure_ascii=False, default=str)
+
 
 class AccionesPorDiaItem(BaseModel):
     """A single day's aggregated action count."""
@@ -39,8 +48,8 @@ class AccionesPorDiaItem(BaseModel):
     total: int
 
 
-class EstadoComunicacionItem(BaseModel):
-    """Communication status distribution for a sender/materia pair."""
+class EstadoComunicacionFlat(BaseModel):
+    """Raw communication status row with names (used internally)."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -48,6 +57,21 @@ class EstadoComunicacionItem(BaseModel):
     materia_id: uuid.UUID | None = None
     estado: str
     total: int
+    docente_nombre: str
+    materia_nombre: str | None = None
+
+
+class EstadoComunicacionItem(BaseModel):
+    """Pivoted communication status for a sender/materia pair."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    docente: str
+    materia: str
+    pendientes: int = 0
+    enviados: int = 0
+    errores: int = 0
+    totales: int = 0
 
 
 class InteraccionItem(BaseModel):
@@ -59,6 +83,8 @@ class InteraccionItem(BaseModel):
     materia_id: uuid.UUID | None = None
     accion: str
     total: int
+    actor_nombre: str
+    materia_nombre: str | None = None
 
 
 class UltimasAccionesResponse(BaseModel):

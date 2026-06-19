@@ -129,5 +129,5 @@ class RolPermisoRepository:
         if rol_ids:
             query = query.where(RolPermiso.rol_id.in_(rol_ids))
         result = await self.session.execute(query)
-        row = result.one_or_none()
+        row = result.first()
         return row[0] if row else None

@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Input } from '@/shared/components/ui/input'
 import { Button } from '@/shared/components/ui/button'
@@ -11,16 +11,36 @@ import { LiquidacionSegmentFilter, type Segmento } from '@/features/finanzas/com
 import { useLiquidacionPreview, useCerrarLiquidacion } from '@/features/finanzas/hooks/useLiquidaciones'
 import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog'
 import { toast } from 'sonner'
-import { useCarreras } from '@/features/admin/hooks/useCarreras'
+import { useCohortes } from '@/features/admin/hooks/useCohortes'
+
+function useDefaultPeriodo(): string {
+  return useMemo(() => {
+    const now = new Date()
+    const y = now.getFullYear()
+    const m = now.getMonth() // 0-indexed
+    if (m === 0) return `${y - 1}-12`
+    return `${y}-${String(m).padStart(2, '0')}`
+  }, [])
+}
 
 export default function LiquidacionesPeriodoPage() {
   const navigate = useNavigate()
+  const defaultPeriodo = useDefaultPeriodo()
   const [cohorteId, setCohorteId] = useState('')
-  const [periodo, setPeriodo] = useState('')
+  const [periodo, setPeriodo] = useState(defaultPeriodo)
   const [segmento, setSegmento] = useState<Segmento>('general')
   const [liquidacionToClose, setLiquidacionToClose] = useState<string | null>(null)
 
-  const { data: carreras, isLoading: loadingCarreras } = useCarreras()
+  const { data: cohortes, isLoading: loadingCohortes } = useCohortes()
+
+  // Auto-select si solo hay un cohorte (una sola vez al cargar)
+  const hasAutoSelectedCohorte = useRef(false)
+  useEffect(() => {
+    if (cohortes && cohortes.length === 1 && !hasAutoSelectedCohorte.current) {
+      setCohorteId(cohortes[0].id)
+      hasAutoSelectedCohorte.current = true
+    }
+  }, [cohortes])
   const { data: previewData, isLoading, error, refetch } = useLiquidacionPreview(cohorteId, periodo)
   const cerrarMutation = useCerrarLiquidacion()
 
@@ -68,22 +88,22 @@ export default function LiquidacionesPeriodoPage() {
       {/* Filters */}
       <div className="flex flex-wrap gap-4 rounded-lg border bg-card p-4">
         <div className="w-64">
-          <Select value={cohorteId} onValueChange={setCohorteId}>
-            <SelectTrigger>
-              <SelectValue placeholder="Seleccionar cohorte" />
-            </SelectTrigger>
-            <SelectContent>
-              {loadingCarreras ? (
-                <SelectItem value="__loading__" disabled>Cargando...</SelectItem>
-              ) : (
-                (carreras ?? []).map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.nombre}
-                  </SelectItem>
-                ))
-              )}
-            </SelectContent>
-          </Select>
+            <Select value={cohorteId} onValueChange={setCohorteId}>
+              <SelectTrigger>
+                <SelectValue placeholder="Seleccionar cohorte" />
+              </SelectTrigger>
+              <SelectContent>
+                {loadingCohortes ? (
+                  <SelectItem value="__loading__" disabled>Cargando...</SelectItem>
+                ) : (
+                  (cohortes ?? []).map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.carrera_nombre ? `${c.nombre} · ${c.carrera_nombre}` : c.nombre}
+                    </SelectItem>
+                  ))
+                )}
+              </SelectContent>
+            </Select>
         </div>
         <Input
           type="month"

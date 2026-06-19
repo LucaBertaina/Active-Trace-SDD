@@ -5,7 +5,7 @@ import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog'
 import { CarreraTable } from '@/features/admin/components/CarreraTable'
 import { useCarreras, useDesactivarCarrera } from '@/features/admin/hooks/useCarreras'
 import { toast } from 'sonner'
-import { Plus } from 'lucide-react'
+import { ArrowLeft, Plus } from 'lucide-react'
 import type { Carrera } from '@/features/admin/types'
 
 export default function CarrerasListPage() {
@@ -29,11 +29,16 @@ export default function CarrerasListPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Carreras</h1>
-          <p className="text-sm text-muted-foreground">
-            Gestión de carreras del tenant
-          </p>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => navigate('/admin')}>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Carreras</h1>
+            <p className="text-sm text-muted-foreground">
+              Gestión de carreras del tenant
+            </p>
+          </div>
         </div>
         <Button onClick={() => navigate('/admin/carreras/nuevo')}>
           <Plus className="mr-2 h-4 w-4" />

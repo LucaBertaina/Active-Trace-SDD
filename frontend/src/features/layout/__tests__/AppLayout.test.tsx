@@ -24,10 +24,10 @@ describe('AppLayout', () => {
       </MemoryRouter>,
     )
 
-    // Sidebar should show the "trace" logo text
-    expect(await screen.findByText('trace', { exact: true })).toBeInTheDocument()
+    // Sidebar should show the logo text
+    expect(await screen.findByText('Trace')).toBeInTheDocument()
     // The footer should render
-    expect(await screen.findByText(/activia-trace v0\.1\.0/i)).toBeInTheDocument()
+    expect(await screen.findByText(/ATrace v0\.1\.0/i)).toBeInTheDocument()
     // Dashboard link should be visible (no permission required)
     expect(await screen.findByText('Dashboard')).toBeInTheDocument()
   })

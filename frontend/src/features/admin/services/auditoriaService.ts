@@ -17,6 +17,11 @@ export const auditoriaService = {
   interacciones: (filters?: AuditoriaFilters) =>
     get<Interaccion[]>('/auditoria/interacciones', filters as Record<string, unknown>),
 
-  ultimasAcciones: (filters?: AuditoriaFilters) =>
-    get<UltimasAccionesEntry[]>('/auditoria/ultimas-acciones', { limit: 10, ...filters } as Record<string, unknown>),
+  ultimasAcciones: async (filters?: AuditoriaFilters) => {
+    const response = await get<{ items: UltimasAccionesEntry[]; total: number; limit: number }>(
+      '/auditoria/ultimas-acciones',
+      { limit: 10, ...filters } as Record<string, unknown>,
+    )
+    return response.items
+  },
 }

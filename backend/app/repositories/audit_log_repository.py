@@ -29,6 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.audit_log import AuditLog
 from app.models.enums import EstadoUsuario
+from app.models.materia import Materia
 from app.models.user import User
 
 
@@ -212,7 +213,12 @@ class AuditLogRepository:
             AuditLog.materia_id,
             AuditLog.accion,
             func.count().label("total"),
-        ).where(AuditLog.tenant_id == tenant_id)
+            User.nombre.label("actor_nombre"),
+            User.apellidos.label("actor_apellidos"),
+            Materia.nombre.label("materia_nombre"),
+        ).join(User, AuditLog.actor_id == User.id) \
+         .outerjoin(Materia, AuditLog.materia_id == Materia.id) \
+         .where(AuditLog.tenant_id == tenant_id)
 
         if materia_ids is not None:
             query = query.where(AuditLog.materia_id.in_(materia_ids))
@@ -225,7 +231,8 @@ class AuditLogRepository:
             hasta_dt = datetime.fromisoformat(hasta)
             query = query.where(AuditLog.fecha_hora <= hasta_dt)
 
-        query = query.group_by(AuditLog.actor_id, AuditLog.materia_id, AuditLog.accion)
+        query = query.group_by(AuditLog.actor_id, AuditLog.materia_id, AuditLog.accion,
+                               User.nombre, User.apellidos, Materia.nombre)
         query = query.order_by(AuditLog.actor_id, AuditLog.materia_id, desc("total"))
 
         result = await self.session.execute(query)
@@ -236,6 +243,8 @@ class AuditLogRepository:
                 "materia_id": row.materia_id,
                 "accion": row.accion,
                 "total": row.total,
+                "actor_nombre": f"{row.actor_nombre} {row.actor_apellidos}".strip(),
+                "materia_nombre": row.materia_nombre,
             }
             for row in rows
         ]

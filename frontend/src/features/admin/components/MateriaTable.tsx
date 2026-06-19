@@ -46,7 +46,6 @@ export function MateriaTable({ data, isLoading, error, onRetry, onEdit, onDesact
           <TableRow>
             <TableHead>Código</TableHead>
             <TableHead>Nombre</TableHead>
-            <TableHead>Descripción</TableHead>
             <TableHead>Estado</TableHead>
             <TableHead className="text-right">Acciones</TableHead>
           </TableRow>
@@ -56,7 +55,6 @@ export function MateriaTable({ data, isLoading, error, onRetry, onEdit, onDesact
             <TableRow key={materia.id}>
               <TableCell className="font-mono text-sm">{materia.codigo}</TableCell>
               <TableCell className="font-medium">{materia.nombre}</TableCell>
-              <TableCell className="text-muted-foreground">{materia.descripcion || '—'}</TableCell>
               <TableCell>
                 <StatusBadge variant={materia.activa ? 'active' : 'inactive'}>
                   {materia.activa ? 'ACTIVA' : 'INACTIVA'}

@@ -7,7 +7,7 @@ import { ConfirmDialog } from '@/shared/components/ui/ConfirmDialog'
 import { UsuarioTable } from '@/features/admin/components/UsuarioTable'
 import { useUsuariosList, useDesactivarUsuario } from '@/features/admin/hooks/useUsuarios'
 import { toast } from 'sonner'
-import { Plus, ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import { ArrowLeft, Plus, ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import type { Usuario } from '@/features/admin/types'
 
 export default function UsuariosListPage() {
@@ -45,11 +45,16 @@ export default function UsuariosListPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Usuarios</h1>
-          <p className="text-sm text-muted-foreground">
-            Gestión de usuarios del tenant
-          </p>
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => navigate('/admin')}>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Usuarios</h1>
+            <p className="text-sm text-muted-foreground">
+              Gestión de usuarios del tenant
+            </p>
+          </div>
         </div>
         <Button onClick={() => navigate('/admin/usuarios/nuevo')}>
           <Plus className="mr-2 h-4 w-4" />

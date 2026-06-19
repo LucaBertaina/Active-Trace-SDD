@@ -22,7 +22,6 @@ import { ArrowLeft } from 'lucide-react'
 const carreraSchema = z.object({
   codigo: z.string().min(1, 'Requerido').max(20, 'Máximo 20 caracteres'),
   nombre: z.string().min(1, 'Requerido').max(200, 'Máximo 200 caracteres'),
-  descripcion: z.string().max(500).optional(),
 })
 
 type CarreraFormValues = z.infer<typeof carreraSchema>
@@ -41,12 +40,10 @@ export default function CarreraFormPage() {
     defaultValues: {
       codigo: '',
       nombre: '',
-      descripcion: '',
     },
     values: carrera ? {
       codigo: carrera.codigo,
       nombre: carrera.nombre,
-      descripcion: carrera.descripcion ?? '',
     } : undefined,
   })
 
@@ -120,19 +117,7 @@ export default function CarreraFormPage() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={form.control}
-                name="descripcion"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Descripción (opcional)</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Descripción de la carrera" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+
               <div className="flex gap-4">
                 <Button type="submit" disabled={crearMutation.isPending || actualizarMutation.isPending}>
                   {isEditing ? 'Actualizar' : 'Crear'} carrera
